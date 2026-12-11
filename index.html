@@ -34,7 +34,10 @@ body.lock{overflow:hidden}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px}
 .btn{border:0;border-radius:14px;padding:0 18px;min-height:46px;font-weight:800;background:var(--blue);color:#fff}
 .btn.red{background:var(--red)}.btn.ghost{background:none;color:var(--blue);border:2px solid var(--line)}
-.fld{width:100%;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:16px;background:var(--bg);min-height:48px}
+.fld{display:block;width:100%;max-width:100%;min-width:0;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:16px;background:var(--bg);min-height:48px}
+input[type=date],input[type=time],input[type=datetime-local]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-width:0;text-align:left;line-height:1.3;color:var(--ink)}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+input[type=date]:not(:valid)::-webkit-datetime-edit,input[type=datetime-local]:not(:valid)::-webkit-datetime-edit{color:var(--mut)}
 .fld:focus{border-color:var(--blue);outline:0}
 .lbl{font-size:13px;font-weight:700;color:var(--mut);margin:12px 2px 4px;display:block}
 h3{font:400 24px/1.15 Jua,sans-serif;margin:20px 2px 10px}
@@ -106,7 +109,7 @@ h3{font:400 24px/1.15 Jua,sans-serif;margin:20px 2px 10px}
 .tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tot .card{padding:12px 14px}
 .tot small{display:block;font-weight:700;font-size:13px;color:var(--mut)}
-.tot b{display:block;font:400 24px/1.15 Jua,sans-serif;white-space:nowrap}
+.tot b{display:block;font:400 clamp(18px,6vw,24px)/1.15 Jua,sans-serif;overflow-wrap:anywhere}
 .tot i{font-style:normal;font-weight:700;font-size:13px;color:var(--mut);white-space:nowrap}
 .tot .hl{background:var(--blue);color:#fff;border-color:var(--blue)}.tot .hl small,.tot .hl i{color:rgba(255,255,255,.85)}
 .addbar{display:flex;gap:8px;margin:14px 0 10px;align-items:center;flex-wrap:wrap}
@@ -120,7 +123,7 @@ h3{font:400 24px/1.15 Jua,sans-serif;margin:20px 2px 10px}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .si h4{margin:0;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
 .si.bought h4{text-decoration:line-through}
-.pr{font:400 20px Jua,sans-serif;white-space:nowrap}.pr small{font:700 13px Nunito,sans-serif;color:var(--mut);margin-left:6px}
+.pr{font:400 20px Jua,sans-serif;overflow-wrap:anywhere}.pr small{white-space:nowrap;font:700 13px Nunito,sans-serif;color:var(--mut);margin-left:6px}
 .meta{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px;font-size:13px;font-weight:700}
 .meta span{background:var(--tint);border-radius:8px;padding:1px 8px;color:var(--mut)}
 .meta .fw{color:var(--red)}
@@ -152,7 +155,8 @@ h3{font:400 24px/1.15 Jua,sans-serif;margin:20px 2px 10px}
 .bar i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .5s}
 .pct{font:400 22px Jua,sans-serif;white-space:nowrap}
 .fdlg{display:none;margin:0 0 12px;gap:8px;flex-wrap:wrap}.fdlg.on{display:flex}
-.fdlg input{border:0;border-radius:10px;padding:8px 10px;font-size:16px;color:#14213d;background:#fff;min-height:44px}
+.fdlg input{flex:1 1 100%;width:100%;min-width:0;max-width:100%;border:0;border-radius:10px;padding:8px 10px;font-size:16px;color:#4b1528;background:#fff;min-height:44px}
+.fdlg .setf{flex:1}
 .tabs{display:flex;gap:6px;margin:14px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
 .tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 6px;font-weight:700;font-size:14px;color:var(--mut);min-height:42px}
 .tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
@@ -177,7 +181,7 @@ ul{list-style:none;margin:0;padding:0}
 .sub{margin:0 8px 8px 46px;border-left:3px solid var(--line);padding-left:4px}
 .sub .row{padding:2px 4px}.sub .ck{width:40px;height:40px}.sub .ck span{width:22px;height:22px}
 .sub .done .tx{color:var(--mut);text-decoration:line-through}
-.subadd{display:flex;gap:6px;padding:4px}.subadd .fld{min-height:42px;padding:6px 12px;font-size:16px}
+.subadd{display:flex;gap:6px;padding:4px;min-width:0}.subadd .fld{flex:1}.subadd .fld{min-height:42px;padding:6px 12px;font-size:16px}
 .subadd .btn{min-height:42px;padding:0 14px}
 .tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
 .lnk{border:0;background:none;color:var(--blue);font-weight:700;font-size:14px;padding:10px 4px;min-height:44px}.lnk.warn{color:var(--red)}
@@ -221,6 +225,28 @@ ul{list-style:none;margin:0;padding:0}
 .taxi{font:400 clamp(30px,9vw,44px)/1.3 Jua,sans-serif;color:#4b1528;overflow-wrap:anywhere;margin:10px 0 16px}
 .fsh .two .fld{min-width:0}
 </style>
+<style>
+.nx{background:linear-gradient(135deg,#7a1f3d 0 48%,#e04a82 48% 100%);color:#fff;border-radius:20px;padding:14px 18px;box-shadow:0 10px 30px -12px rgba(122,31,61,.4)}
+.nx small{display:block;font-weight:700;font-size:13px;color:#fbd3e0}
+.nx b{display:block;font:400 22px/1.25 Jua,sans-serif;overflow-wrap:anywhere}
+.docl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.docl li{border-top:1px solid var(--line)}.docl li:first-child{border-top:0}
+.docl button{width:100%;border:0;background:none;display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:60px;text-align:left;color:var(--ink)}
+.docl .di{flex:none;width:40px;height:40px;border-radius:12px;background:var(--tint);color:var(--blue);display:grid;place-items:center}
+.docl .di svg{width:22px;height:22px}
+.docl .dn{flex:1;min-width:0}.docl .dn b{display:block;font-size:16px;overflow-wrap:anywhere}.docl .dn small{font-size:13px;color:var(--mut);font-weight:700}
+.docl .dc{flex:none;font-size:13px;font-weight:800;border-radius:8px;padding:2px 8px;background:var(--tint);color:var(--mut)}
+.docl .dc.has{background:var(--blue);color:#fff}
+.docl .ch{flex:none;width:18px;height:18px;color:var(--mut)}
+</style>
+<section class="view" id="v-tix" aria-label="Tickets and travel documents" hidden>
+  <div class="nx" id="nx"></div>
+  <div id="flWrap"></div>
+  <h3>All tickets and documents</h3>
+  <ul class="docl" id="docL"></ul>
+  <p class="note">Tap one to add screenshots. Everything here also works without internet.</p>
+</section>
+
 <section class="view" id="v-list" aria-label="Packing checklist" hidden>
   <div class="pass">
     <h2 id="ttl">Korea packing list</h2>
@@ -228,7 +254,6 @@ ul{list-style:none;margin:0;padding:0}
     <div class="fdlg" id="fdlg"><input type="datetime-local" id="fdIn" aria-label="Flight date and time"><button class="setf" id="fdSave">Save</button><button class="setf" id="fdCancel">Cancel</button></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div><div class="pct" id="pct">0%</div></div>
   </div>
-  <div id="flWrap"></div>
   <nav class="tabs" aria-label="Filter">
     <button data-f="all" aria-pressed="true">All</button>
     <button data-f="todo" aria-pressed="false">To pack</button>
@@ -247,12 +272,12 @@ ul{list-style:none;margin:0;padding:0}
 <style>
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:6px max(4vw,10px) calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
 .nav div{display:flex;gap:4px;width:100%;max-width:620px}
-.nav button{flex:1;border:0;background:none;border-radius:14px;min-height:56px;display:grid;place-items:center;gap:0;font-weight:800;font-size:12px;color:var(--mut);padding:4px}
+.nav button{flex:1;min-width:0;border:0;background:none;border-radius:14px;min-height:56px;display:grid;place-items:center;gap:0;font-weight:800;font-size:12px;color:var(--mut);padding:4px}
 .nav svg{width:24px;height:24px}
 .nav button[aria-current=page]{color:var(--red);background:var(--tint)}
 .sheet{position:fixed;inset:0;z-index:8;background:rgba(43,10,22,.55);display:none;align-items:flex-end;justify-content:center}
 .sheet.on{display:flex}
-.sheet form{background:var(--card);width:100%;max-width:620px;border-radius:22px 22px 0 0;padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+.sheet form{background:var(--card);width:100%;max-width:620px;border-radius:22px 22px 0 0;padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom));max-height:92vh;max-height:92dvh;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .sheet h3{margin:0 0 6px}
 .pick{display:flex;gap:12px;align-items:center}
 .pick .ph{width:96px;height:96px;flex:none}
@@ -268,7 +293,7 @@ ul{list-style:none;margin:0;padding:0}
 .view-ph .btn{display:block;margin:12px auto 0;background:#fff;color:#7a1f3d}
 .bk{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:13px;color:var(--mut)}
 .bk .lnk{font-size:13px;min-height:40px}
-#bkTxt{width:100%;min-height:140px;border:2px solid var(--line);border-radius:14px;padding:10px;font-size:16px;background:var(--bg)}
+#bkTxt{display:block;width:100%;max-width:100%;min-height:140px;border:2px solid var(--line);border-radius:14px;padding:10px;font-size:16px;background:var(--bg)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;transition:.25s;font-weight:600;font-size:14px;max-width:92vw;z-index:10}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:none;color:var(--bg);font-weight:800;text-decoration:underline;min-height:36px}
@@ -284,6 +309,7 @@ ul{list-style:none;margin:0;padding:0}
   <button data-v="fx" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Exchange</button>
   <button data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Shopping</button>
   <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/></svg>Checklist</button>
+  <button data-v="tix"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6v12" stroke-dasharray="2 2"/></svg>Tickets</button>
 </div></nav>
 
 <div class="sheet" id="sheet"><form id="shopF">
@@ -536,16 +562,24 @@ function legCard(k){
    <div class="fg"><div><small>Booking code</small><b>${dash(f.pnr)}</b></div><div><small>Seat</small><b>${dash(f.seat)}</b></div>
    <div><small>Gate</small><b>${dash(f.gate)}</b></div><div><small>Baggage</small><b>${f.bagC||f.bagH?`${f.bagC?esc(f.bagC)+' kg':'—'}${f.bagH?' + '+esc(f.bagH)+' kg cabin':''}`:'—'}</b></div></div>
    ${tl}
-   <div class="db"><button class="pri" data-fa="doc" data-d="${bp}">Boarding pass${n(S.docs[bp])}</button><button data-fa="doc" data-d="et">E-ticket${n(S.docs.et)}</button>${out?`<button data-fa="doc" data-d="keta">K-ETA${n(S.docs.keta)}</button>`:''}<button data-fa="edit">Edit details</button></div>
+   <div class="db"><button class="pri" data-fa="doc" data-d="${bp}">Show boarding pass${n(S.docs[bp])}</button><button data-fa="edit">Edit details</button></div>
   </div></section>`;
 }
 function hotelCard(){
   const h=S.hotel,op=openFl.has('hotel');
   return `<section class="fl${op?' open':''}" data-leg="hotel"><button class="flh ret" style="background:#993556" data-fa="tog" aria-expanded="${op}"><span><small>Where she’s staying</small><b>${h.n?esc(h.n):'Add hotel details'}</b></span>${ICH}</button>
   <div class="flb"><div class="ht">${h.ko?`<p class="ko">${esc(h.ko)}</p>`:''}${h.en?`<p>${esc(h.en)}</p>`:''}${h.ph?`<p>Phone: ${esc(h.ph)}</p>`:''}${h.ci||h.co?`<p>Stay: ${dash(h.ci)} → ${dash(h.co)}</p>`:''}${!h.ko&&!h.en?'<p style="color:var(--mut)">Add the hotel address, in Korean too, so she can show it to taxi drivers.</p>':''}</div>
-  <div class="db">${h.ko||h.en?'<button class="pri" data-fa="taxi">Show to taxi driver</button>':''}<button data-fa="doc" data-d="hb">Hotel booking${S.docs.hb.length?`<i> (${S.docs.hb.length})</i>`:''}</button><button data-fa="hedit">Edit hotel</button></div></div></section>`;
+  <div class="db">${h.ko||h.en?'<button class="pri" data-fa="taxi">Show to taxi driver</button>':''}<button data-fa="hedit">Edit hotel</button></div></div></section>`;
 }
-function flRender(){$('flWrap').innerHTML=legCard('out')+legCard('ret')+hotelCard()}
+function flRender(){$('flWrap').innerHTML=legCard('out')+legCard('ret')+hotelCard();docsRender();nxRender()}
+function nxRender(){const now=Date.now(),o=parseLocal(S.fl.out.dep),r=parseLocal(S.fl.ret.dep);let k=null,t=NaN;
+  if(!isNaN(o)&&o>now){k='out';t=o}else if(!isNaN(r)&&r>now){k='ret';t=r}
+  if(!k){$('nx').innerHTML=`<small>Flights</small><b>${isNaN(o)?'Add her flight details below':'Have a lovely trip!'}</b>`;return}
+  const f=S.fl[k],ms=t-now,D=Math.floor(ms/864e5),H=Math.floor(ms%864e5/36e5),M=Math.floor(ms%36e5/6e4);
+  $('nx').innerHTML=`<small>${k==='out'?'Next: flight to Seoul':'Next: flight home'}${f.no?' · '+esc(f.no):''}</small><b>${D?D+' days ':''}${H} hrs ${M} min to go · ${dt(t)}</b>`}
+const DOCS=[['bpo','Boarding pass','Flight to Seoul','M4 7h16v10H4z M8 7v10'],['bpr','Boarding pass','Flight home','M4 7h16v10H4z M8 7v10'],['et','E-ticket / booking','Both flights','M6 3h9l4 4v14H6z M14 3v5h5'],['keta','K-ETA approval','Needed before boarding','M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z'],['hb','Hotel booking','Where she’s staying','M3 20V9l9-5 9 5v11z M9 20v-6h6v6']];
+function docsRender(){$('docL').innerHTML=DOCS.map(([k,t,sub,d])=>{const c=S.docs[k].length;return `<li><button data-doc="${k}"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${d}"/></svg></span><span class="dn"><b>${t}</b><small>${sub}</small></span><span class="dc${c?' has':''}">${c?c+' saved':'Add'}</span><svg class="ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg></button></li>`}).join('')}
+$('docL').addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(b)openDocs(b.dataset.doc)});
 let fMode=null;
 function openForm(mode){fMode=mode;const isH=mode==='hotel',src=isH?S.hotel:S.fl[mode],defs=isH?HF:FF;
   $('fTitle').textContent=isH?'Hotel details':mode==='out'?'Flight to Seoul':'Flight home';
@@ -572,7 +606,7 @@ $('dvB').addEventListener('click',async e=>{
   if(b.dataset.dv==='del'){const a=S.docs[dvKey],i=a.indexOf(k);if(i<0)return;a.splice(i,1);save();dvRender();toast('Photo deleted',()=>{a.splice(i,0,k);save();if($('dv').classList.contains('on'))dvRender()})}
   else{const u=await imgUrl(k);if(u)shareImg(u,DT[dvKey])}
 });
-$('dvFile').addEventListener('change',async()=>{const fs=[...$('dvFile').files];$('dvFile').value='';if(!fs.length)return;toast('Adding photo…');
+$('dvFile').addEventListener('change',async()=>{const fs=[...$('dvFile').files];$('dvFile').value='';if(!fs.length||!dvKey||!S.docs[dvKey])return;toast('Adding photo…');
   for(const f of fs){try{const {b}=await shrink(f,1800,.88);const k='d'+uid();await idb.put(k,b);S.docs[dvKey].push('idb:'+k)}catch(e){try{const {d}=await shrink(f,900,.7);S.docs[dvKey].push(d.toDataURL('image/jpeg',.7))}catch(x){toast('Could not add that photo')}}}
   save();dvRender();toast('Added')});
 $('flWrap').addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b)return;const leg=b.closest('[data-leg]').dataset.leg,a=b.dataset.fa;
@@ -582,11 +616,11 @@ $('flWrap').addEventListener('click',e=>{const b=e.target.closest('[data-fa]');i
 async function shareImg(u,name){try{const b=await (await fetch(u)).blob();const f=new File([b],((name||'photo').replace(/[^\w ]+/g,'').trim()||'photo')+'.jpg',{type:b.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else toast('Press and hold the photo, then tap Save to Photos')}catch(e){if(e&&e.name!=='AbortError')toast('Press and hold the photo, then tap Save to Photos')}}
 
 function refreshAll(){fxText();lastFx==='krw'?fromKrw():fromMyr();shopRender();conv();flRender()}
-refreshAll();render();cd();setInterval(cd,30000);note();
+refreshAll();render();cd();setInterval(()=>{cd();nxRender()},30000);note();
 go('fx');
 const stale=()=>S.rate.src!=='mine'&&!(S.rate.ts>Date.now()-3*36e5);
 if(stale())live(true);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){cd();if(stale())live(true)}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){cd();nxRender();if(stale())live(true)}});
 $('bkCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('PIKA-BACKUP '+JSON.stringify(S));toast('Backup copied — paste it in Notes or WhatsApp to keep it safe')}catch(e){toast('Could not copy on this device')}});
 $('bkOpen').addEventListener('click',()=>{$('bkTxt').value='';$('bkSheet').classList.add('on');document.body.classList.add('lock')});
 $('bkCancel').addEventListener('click',()=>{$('bkSheet').classList.remove('on');document.body.classList.remove('lock')});
