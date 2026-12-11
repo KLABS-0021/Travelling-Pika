@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Traveling Pika</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Traveling Pika">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#7a1f3d">
+<meta name="claude:search" content="Traveling Pika: a phone-friendly travel companion for a trip to Seoul, Korea. It has a Malaysian ringgit to Korean won currency calculator with a live-rate button, a shopping list with photos, prices, shop and who each item is for, and a packing checklist with sub-items, countdown and progress bar. Styled in burgundy and rose pink on a white background, with a plane-and-heart logo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm, cheerful, made with love
+   IDEA a boarding pass to Seoul that is also her wallet and shopping bag
+   PICTURE the live calculator, the photo cards, the list - each tab's tool is the picture
+   COLOUR burgundy + rose pink on white; deep wine at night
+   TYPE Jua for titles + big numbers, Nunito for text. LAYOUT one column, bottom tab bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#22090f);--tint:light-dark(#fdeef4,#3a1424);--card:light-dark(#fff,#33121f);--ink:light-dark(#4b1528,#fbeaf0);--mut:light-dark(#993556,#e9a3bd);--line:light-dark(#f4c0d1,#5a2338);--red:light-dark(#e04a82,#f06292);--blue:light-dark(#7a1f3d,#b83a66);--ok:light-dark(#7a1f3d,#f06292);--gold:#f7a8c4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) 14px}
+.view[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+.btn{border:0;border-radius:14px;padding:0 18px;min-height:46px;font-weight:800;background:var(--blue);color:#fff}
+.btn.red{background:var(--red)}.btn.ghost{background:none;color:var(--blue);border:2px solid var(--line)}
+.fld{width:100%;border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-size:16px;background:var(--bg);min-height:48px}
+.fld:focus{border-color:var(--blue);outline:0}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin:12px 2px 4px;display:block}
+h3{font:400 24px/1.15 Jua,sans-serif;margin:20px 2px 10px}
+.note{font-size:13px;color:var(--mut);margin:8px 2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.brand{display:flex;align-items:center;gap:12px;margin:2px 0 14px}
+.brand svg{flex:none;width:58px;height:58px;filter:drop-shadow(0 6px 12px rgba(122,31,61,.3))}
+.brand h1{margin:0;font:400 30px/1.05 Jua,sans-serif}
+.brand h1 em{font-style:normal;color:var(--red)}
+.brand p{margin:2px 0 0;font-weight:700;font-size:14px;color:var(--blue)}
+</style>
+<header class="brand">
+  <svg viewBox="0 0 120 120" role="img" aria-label="Traveling Pika logo: a plane flying to Seoul with a pink heart trail">
+    <rect width="120" height="120" rx="26" fill="#7a1f3d"/>
+    <path d="M16 96 Q40 86 52 70 Q60 60 70 60" fill="none" stroke="#f7a8c4" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
+    <path d="M14 92 a6 6 0 0 1 9 -7 a6 6 0 0 1 9 7 l-9 9z" fill="#f7a8c4"/>
+    <g transform="translate(78 48) rotate(-35)" fill="#fff4f8"><path d="M-24 -4 H18 Q26 0 18 4 H-24z"/><path d="M-4 -4 L-14 -24 H-7 L10 -4z"/><path d="M-4 4 L-14 24 H-7 L10 4z"/><path d="M-22 -3 L-28 -12 H-23 L-15 -3z"/></g>
+    <text x="60" y="108" text-anchor="middle" font-family="Jua,sans-serif" font-size="13" fill="#f7a8c4">SEOUL</text>
+  </svg>
+  <div><h1>Traveling <em>Pika</em></h1><p>Fly to Seoul, Korea</p></div>
+</header>
+
+<!-- ============ EXCHANGE ============ -->
+<style>
+.fx{background:linear-gradient(160deg,#7a1f3d 0 55%,#e04a82 55% 100%);color:#fff;border-radius:22px;padding:18px;box-shadow:0 10px 30px -12px rgba(122,31,61,.4)}
+.cur{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.cur+.cur{margin-top:10px}
+.cur b{font:400 20px Jua,sans-serif;flex:none;width:56px}
+.cur b small{display:block;font:700 11px Nunito,sans-serif;opacity:.85}
+.cur input{flex:1;border:0;background:none;color:#fff;font:400 clamp(28px,9vw,40px)/1.1 Jua,sans-serif;text-align:right;padding:4px 0;width:100%}
+.cur input::placeholder{color:rgba(255,255,255,.55)}
+.cur input:focus{outline:0}
+.swapline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 2px 0;font-weight:700;font-size:14px;flex-wrap:wrap}
+.live{border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:0 14px;min-height:40px;font-weight:800;font-size:14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;min-height:42px;font-weight:800;font-size:14px;white-space:nowrap}
+.rateed{display:flex;gap:8px;align-items:center;margin-top:6px}
+.rateed .fld{flex:1}
+.cheat{padding:6px 14px}
+.cheat div{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-weight:700;white-space:nowrap}
+.cheat div:first-child{border-top:0}
+.cheat span{color:var(--mut)}
+</style>
+<section class="view" id="v-fx" aria-label="Currency exchange">
+  <div class="fx">
+    <div class="cur"><b>RM<small>Ringgit</small></b><input id="myr" inputmode="decimal" placeholder="0" aria-label="Amount in Malaysian ringgit" autocomplete="off"></div>
+    <div class="cur"><b>₩<small>Won</small></b><input id="krw" inputmode="numeric" placeholder="0" aria-label="Amount in Korean won" autocomplete="off"></div>
+    <div class="swapline"><span id="rateTxt"></span><button class="live" id="liveBtn">Get live rate</button></div>
+  </div>
+  <p class="note" id="rateNote"></p>
+  <span class="lbl">Quick amounts in won</span>
+  <div class="chips" id="chW"></div>
+  <span class="lbl">Quick amounts in ringgit</span>
+  <div class="chips" id="chR"></div>
+  <span class="lbl">Money-changer rate (₩ for RM1)</span>
+  <div class="rateed"><input class="fld" id="rateIn" inputmode="decimal" aria-label="Won for one ringgit"><button class="btn" id="rateSave">Use rate</button></div>
+  <h3>Price cheat sheet</h3>
+  <div class="card cheat" id="cheat"></div>
+</section>
+
+<!-- ============ SHOPPING ============ -->
+<style>
+.tot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tot .card{padding:12px 14px}
+.tot small{display:block;font-weight:700;font-size:13px;color:var(--mut)}
+.tot b{display:block;font:400 24px/1.15 Jua,sans-serif;white-space:nowrap}
+.tot i{font-style:normal;font-weight:700;font-size:13px;color:var(--mut);white-space:nowrap}
+.tot .hl{background:var(--blue);color:#fff;border-color:var(--blue)}.tot .hl small,.tot .hl i{color:rgba(255,255,255,.85)}
+.addbar{display:flex;gap:8px;margin:14px 0 10px;align-items:center;flex-wrap:wrap}
+.addbar .btn{flex:1}
+.who{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.who .chip{flex:none}.who .chip[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.shop{display:grid;gap:10px}
+.si{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding:10px;align-items:start}
+.si.bought{opacity:.72}
+.ph{width:92px;height:92px;border-radius:12px;background:var(--line);border:0;padding:0;overflow:hidden;display:grid;place-items:center;color:var(--mut);font-size:12px;font-weight:700}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.si h4{margin:0;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
+.si.bought h4{text-decoration:line-through}
+.pr{font:400 20px Jua,sans-serif;white-space:nowrap}.pr small{font:700 13px Nunito,sans-serif;color:var(--mut);margin-left:6px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px;font-size:13px;font-weight:700}
+.meta span{background:var(--tint);border-radius:8px;padding:1px 8px;color:var(--mut)}
+.meta .fw{color:var(--red)}
+.acts{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.bt{border:2px solid var(--line);background:none;border-radius:10px;min-height:38px;padding:0 10px;font-weight:800;font-size:13px;color:var(--blue)}
+.si.bought .bt.b{background:var(--ok);color:#fff;border-color:var(--ok)}
+.empty{padding:28px 16px;text-align:center;color:var(--mut)}
+</style>
+<section class="view" id="v-shop" aria-label="Shopping list" hidden>
+  <div class="tot">
+    <div class="card hl"><small>Bought</small><b id="tB">₩0</b><i id="tBr">RM 0.00</i></div>
+    <div class="card"><small>Still to buy</small><b id="tP">₩0</b><i id="tPr">RM 0.00</i></div>
+  </div>
+  <div class="addbar"><button class="btn red" id="shopAdd">+ Add shopping item</button></div>
+  <div class="who" id="whoF"></div>
+  <div class="shop" id="shopL"></div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<style>
+.pass{background:linear-gradient(135deg,#7a1f3d 0 48%,#e04a82 48% 100%);color:#fff;border-radius:20px;padding:16px 18px;position:relative;box-shadow:0 10px 30px -12px rgba(122,31,61,.4)}
+.pass h2{font:400 22px/1.2 Jua,sans-serif;margin:0 0 10px}
+.cd{display:flex;gap:8px;align-items:flex-end;min-height:44px;margin-bottom:14px;flex-wrap:wrap}
+.cd b{font:400 30px/1 Jua,sans-serif;white-space:nowrap}
+.cd span{font-size:13px;opacity:.9;margin-right:6px}
+.setf{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;min-height:40px;color:#fff}
+.prog{display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:12px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .5s}
+.pct{font:400 22px Jua,sans-serif;white-space:nowrap}
+.fdlg{display:none;margin:0 0 12px;gap:8px;flex-wrap:wrap}.fdlg.on{display:flex}
+.fdlg input{border:0;border-radius:10px;padding:8px 10px;font-size:16px;color:#14213d;background:#fff;min-height:44px}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:9px 6px;font-weight:700;font-size:14px;color:var(--mut);min-height:42px}
+.tabs button[aria-pressed=true]{background:var(--blue);color:#fff}
+.addrow{display:flex;gap:8px;margin-bottom:10px}.addrow .fld{flex:1}
+ul{list-style:none;margin:0;padding:0}
+#list{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+#list>li{border-top:1px solid var(--line)}#list>li:first-child{border-top:0}
+.row{display:flex;align-items:center;gap:4px;padding:5px 6px}
+.ck{flex:none;width:44px;height:44px;border:0;background:none;display:grid;place-items:center}
+.ck span{width:26px;height:26px;border-radius:8px;border:2.5px solid var(--mut);display:grid;place-items:center;transition:.2s}
+.done>.row .ck span,.sub .done .ck span{background:var(--ok);border-color:var(--ok)}
+.ck svg{width:16px;height:16px;opacity:0}.done>.row .ck svg,.sub .done .ck svg{opacity:1}
+.ck.lock span{border-style:dashed}
+.tx{flex:1;padding:8px 2px;font-weight:600;overflow-wrap:anywhere}
+.done>.row .tx{color:var(--mut);text-decoration:line-through}
+.cnt{font-size:12px;font-weight:800;color:var(--blue);background:var(--tint);border-radius:8px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.tag{display:inline-block;margin-left:6px;font-size:11px;font-weight:800;color:var(--red);border:1.5px solid var(--red);border-radius:6px;padding:0 5px;vertical-align:2px}
+.ic{flex:none;width:38px;height:40px;border:0;background:none;border-radius:10px;color:var(--mut);display:grid;place-items:center}
+.ic:hover{background:var(--line)}.ic svg{width:19px;height:19px}
+.ic.exp svg{transition:transform .2s}.open>.row .ic.exp svg{transform:rotate(90deg)}
+.ed{flex:1;border:2px solid var(--blue);border-radius:10px;padding:8px 10px;font-size:16px;background:var(--bg);min-height:44px}
+.sub{margin:0 8px 8px 46px;border-left:3px solid var(--line);padding-left:4px}
+.sub .row{padding:2px 4px}.sub .ck{width:40px;height:40px}.sub .ck span{width:22px;height:22px}
+.sub .done .tx{color:var(--mut);text-decoration:line-through}
+.subadd{display:flex;gap:6px;padding:4px}.subadd .fld{min-height:42px;padding:6px 12px;font-size:16px}
+.subadd .btn{min-height:42px;padding:0 14px}
+.tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
+.lnk{border:0;background:none;color:var(--blue);font-weight:700;font-size:14px;padding:10px 4px;min-height:44px}.lnk.warn{color:var(--red)}
+</style>
+<section class="view" id="v-list" aria-label="Packing checklist" hidden>
+  <div class="pass">
+    <h2 id="ttl">Korea packing list</h2>
+    <div class="cd" id="cd"></div>
+    <div class="fdlg" id="fdlg"><input type="datetime-local" id="fdIn" aria-label="Flight date and time"><button class="setf" id="fdSave">Save</button><button class="setf" id="fdCancel">Cancel</button></div>
+    <div class="prog"><div class="bar"><i id="barI"></i></div><div class="pct" id="pct">0%</div></div>
+  </div>
+  <nav class="tabs" aria-label="Filter">
+    <button data-f="all" aria-pressed="true">All</button>
+    <button data-f="todo" aria-pressed="false">To pack</button>
+    <button data-f="done" aria-pressed="false">Packed</button>
+  </nav>
+  <form class="addrow" id="addF"><input class="fld" id="addIn" placeholder="Add an item…" aria-label="New item" autocomplete="off" maxlength="120"><button class="btn red">Add</button></form>
+  <ul id="list"></ul>
+  <div class="tools"><button class="lnk" id="copy">Copy list</button><button class="lnk warn" id="reset">Untick all (return trip)</button></div>
+</section>
+
+<p class="note" id="note"></p>
+</div>
+
+<!-- ============ BOTTOM NAV, SHEETS, TOAST ============ -->
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);padding:6px max(4vw,10px) calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.nav div{display:flex;gap:4px;width:100%;max-width:620px}
+.nav button{flex:1;border:0;background:none;border-radius:14px;min-height:56px;display:grid;place-items:center;gap:0;font-weight:800;font-size:12px;color:var(--mut);padding:4px}
+.nav svg{width:24px;height:24px}
+.nav button[aria-current=page]{color:var(--red);background:var(--tint)}
+.sheet{position:fixed;inset:0;z-index:8;background:rgba(43,10,22,.55);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet form{background:var(--card);width:100%;max-width:620px;border-radius:22px 22px 0 0;padding:18px max(4vw,16px) calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow-y:auto}
+.sheet h3{margin:0 0 6px}
+.pick{display:flex;gap:12px;align-items:center}
+.pick .ph{width:96px;height:96px;flex:none}
+.pick label{flex:1}
+.pick input{position:absolute;width:1px;height:1px;opacity:0}
+.pick .btn{display:grid;place-items:center}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.conv{font-weight:700;color:var(--mut);font-size:14px;margin:4px 2px 0}
+.sbtns{display:flex;gap:10px;margin-top:16px}.sbtns .btn{flex:1}
+.view-ph{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.92);display:none;place-items:center;padding:16px}
+.view-ph.on{display:grid}.view-ph img{max-width:100%;max-height:82vh;border-radius:12px}
+.view-ph p{color:#fff;text-align:center;font-size:13px;margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;transition:.25s;font-weight:600;font-size:14px;max-width:92vw;z-index:10}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{border:0;background:none;color:var(--bg);font-weight:800;text-decoration:underline;min-height:36px}
+.yay{position:fixed;inset:0;display:none;place-items:center;background:rgba(43,10,22,.55);z-index:9;padding:20px}
+.yay.on{display:grid}
+.yay div{background:var(--card);border-radius:22px;padding:28px 24px;text-align:center;max-width:360px;position:relative;z-index:2}
+.yay h2{font:400 32px/1.1 Jua,sans-serif;margin:0 0 8px;color:var(--red)}
+.yay p{margin:0 0 18px}
+.cf{position:fixed;top:-20px;width:10px;height:16px;border-radius:2px;animation:fall 2.6s ease-in forwards;z-index:1}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<nav class="nav" aria-label="Sections"><div>
+  <button data-v="fx" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Exchange</button>
+  <button data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Shopping</button>
+  <button data-v="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l2 2 3-3M4 13l2 2 3-3M12 7h8M12 14h8M12 20h8"/></svg>Checklist</button>
+</div></nav>
+
+<div class="sheet" id="sheet"><form id="shopF">
+  <h3 id="shTitle">Add shopping item</h3>
+  <div class="pick"><button type="button" class="ph" id="shPh">No photo</button>
+    <label><input type="file" id="shFile" accept="image/*"><span class="btn ghost" style="display:grid;place-items:center">Choose photo / camera</span></label></div>
+  <label class="lbl" for="shName">Item name</label><input class="fld" id="shName" maxlength="80" placeholder="e.g. COSRX snail essence" required>
+  <div class="two">
+    <div><label class="lbl" for="shKrw">Price (₩ won)</label><input class="fld" id="shKrw" inputmode="numeric" placeholder="0"></div>
+    <div><label class="lbl" for="shQty">Quantity</label><input class="fld" id="shQty" inputmode="numeric" value="1"></div>
+  </div>
+  <p class="conv" id="shConv"></p>
+  <label class="lbl" for="shShop">Shop / place</label><input class="fld" id="shShop" maxlength="60" placeholder="e.g. Olive Young, Myeongdong">
+  <label class="lbl" for="shWho">For who</label><input class="fld" id="shWho" maxlength="40" list="whoList" placeholder="e.g. Me, Kirin, Mak">
+  <datalist id="whoList"></datalist>
+  <div class="sbtns"><button type="button" class="btn ghost" id="shCancel">Cancel</button><button class="btn red" id="shSave">Save</button></div>
+</form></div>
+<div class="view-ph" id="vph"><div><img id="vphI" alt=""><p>Press and hold the photo to save it to Photos · tap to close</p></div></div>
+<div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Undo</button></div>
+<div class="yay" id="yay" role="dialog" aria-label="All packed"><div><h2>All packed!</h2><p>Everything is in the bag. Have a wonderful trip to Korea, sayang.</p><button class="btn" id="yayX">Thank you</button></div></div>
+
+<script type="application/json" id="state">{"savedAt": 0, "flight": "2026-12-15T21:00", "items": [{"id": "a1", "t": "Roaming", "d": false}, {"id": "a2", "t": "Travel bottles", "d": false}, {"id": "a3", "t": "Vacuum bag", "d": false}, {"id": "a4", "t": "Tukar duit (change money to KRW)", "d": false}, {"id": "a5", "t": "Medication (antibiotic, lozenge, Panadol, charcoal)", "d": false}, {"id": "a6", "t": "Charger / adapter / Apple Watch", "d": false}, {"id": "a7", "t": "Extension", "d": false}, {"id": "a8", "t": "Towel", "d": false}, {"id": "a9", "t": "Passport", "d": false}, {"id": "a10", "t": "Foods (Maggi / biscuit / Milo / Nescafe)", "d": false}, {"id": "a11", "t": "Extra handbag / backpack", "d": false}, {"id": "a12", "t": "Toiletries (shampoo / conditioner / body wash / toothbrush / face wash)", "d": false}, {"id": "a13", "t": "Skin care (toner / serum / moisturiser / sunscreen / makeup remover)", "d": false}, {"id": "a14", "t": "Hair tools & hair oil", "d": false}, {"id": "a15", "t": "Makeup (eyebrow / mascara / lipstick / blusher)", "d": false}, {"id": "b1", "t": "Neat wears and nice cloth", "d": true}, {"id": "b2", "t": "Vaccine", "d": true}, {"id": "b3", "t": "Magnetic lashes", "d": false}, {"id": "b4", "t": "Maybe skirt", "d": false}, {"id": "b5", "t": "Winter coat", "d": false}, {"id": "b6", "t": "Winter shoe", "d": false}, {"id": "b7", "t": "Shoe ice gripper", "d": false}, {"id": "b8", "t": "Glove", "d": false}, {"id": "b9", "t": "Winter stocking", "d": false}, {"id": "b10", "t": "Hat or beanie", "d": false}, {"id": "b11", "t": "Heat pack (small & medium size)", "d": false}, {"id": "b12", "t": "Thermal wear", "d": false}, {"id": "b13", "t": "Thermal stocking", "d": false}, {"id": "b14", "t": "Umbrella (travel)", "d": false}, {"id": "b15", "t": "Water repellent spray", "d": false}, {"id": "b16", "t": "Neck pillow", "d": false}, {"id": "k1", "t": "K-ETA approved (apply at least 72 hours before flight)", "d": false, "k": 1}, {"id": "k2", "t": "Plug adapter Type C/F (Korea plugs differ from Malaysia)", "d": false, "k": 1}, {"id": "k3", "t": "T-money card for subway & bus", "d": false, "k": 1}, {"id": "k4", "t": "Apps: Naver Map / KakaoMap & Papago", "d": false, "k": 1}, {"id": "k5", "t": "Flight & hotel booking screenshots", "d": false, "k": 1}], "shop": [], "rate": {"v": 320, "at": "", "src": "set"}}</script>
+<script>
+{
+const LS='korea-list-v1',$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let S=JSON.parse($('state').textContent);
+try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.savedAt>S.savedAt)S=l}catch(e){}
+S.items=S.items||[];S.shop=S.shop||[];S.rate=S.rate||{v:358,at:'',src:'set'};S.flight=S.flight||'';
+let filter='all',editing=null,openIds=new Set(),last=null,timer=null,shEdit=null,shImg='',whoSel='';
+const ICK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const IED='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13.5 3.5l3 3L7 16H4v-3z"/></svg>';
+const IDL='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h12M8 6V4h4v2M6 6l1 10h6l1-10"/></svg>';
+const IEX='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>';
+const won=n=>'₩'+Math.round(n||0).toLocaleString('en-US');
+const rm=n=>'RM '+(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const num=s=>{const v=parseFloat(String(s).replace(/[^0-9.]/g,''));return isFinite(v)?v:0};
+const R=()=>S.rate.v>0?S.rate.v:358;
+
+/* ---------- save (this phone) ---------- */
+function save(){S.savedAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Phone storage is full — delete some photos')}}
+function note(){$('note').textContent='Saved on this phone. Open Traveling Pika from the Home Screen icon so everything stays in one place.'}
+const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('pika',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
+  return{put:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})),
+  get:k=>db().then(d=>new Promise((res,rej)=>{const r=d.transaction('img').objectStore('img').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}})();
+const urls={};
+async function imgUrl(k){if(!k)return'';if(!k.startsWith('idb:'))return k;if(urls[k])return urls[k];try{const b=await idb.get(k.slice(4));return urls[k]=b?URL.createObjectURL(b):''}catch(e){return''}}
+function hydrate(root){(root||document).querySelectorAll('img[data-k]').forEach(async im=>{const u=await imgUrl(im.dataset.k);if(u)im.src=u})}
+function toast(msg,undoFn){$('toastT').textContent=msg;last=undoFn||null;$('undo').style.display=undoFn?'':'none';$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),4000)}
+$('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('on')});
+
+/* ---------- tabs ---------- */
+function go(v){document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.nav button').forEach(x=>{if(x.dataset.v===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo(0,0)}
+document.querySelectorAll('.nav button').forEach(x=>x.addEventListener('click',()=>go(x.dataset.v)));
+
+/* ---------- EXCHANGE ---------- */
+function fxText(){
+  $('rateTxt').textContent=`RM1 = ${won(R())}`;
+  $('rateNote').textContent=S.rate.src==='live'?`Live market rate (${S.rate.at}). Money changers give a little less — type their rate below if you like.`:S.rate.src==='mine'?`Using your own rate${S.rate.at?' ('+S.rate.at+')':''}.`:'Getting today’s rate… tap “Get live rate” if it doesn’t update.';
+  $('rateIn').value=R();
+  $('cheat').innerHTML=[1000,5000,10000,30000,50000,100000].map(w=>`<div><span>${won(w)}</span>${rm(w/R())}</div>`).join('');
+}
+let lastFx='myr';
+function fromMyr(){lastFx='myr';const v=num($('myr').value);$('krw').value=$('myr').value.trim()?Math.round(v*R()).toLocaleString('en-US'):''}
+function fromKrw(){lastFx='krw';const v=num($('krw').value);$('myr').value=$('krw').value.trim()?(v/R()).toFixed(2):''}
+$('myr').addEventListener('input',fromMyr);
+$('krw').addEventListener('input',()=>{const raw=$('krw').value.replace(/[^0-9]/g,'');$('krw').value=raw?(+raw).toLocaleString('en-US'):'';fromKrw()});
+$('chW').innerHTML=[1000,5000,10000,50000].map(w=>`<button class="chip" data-w="${w}">${won(w)}</button>`).join('');
+$('chR').innerHTML=[10,50,100,500].map(r=>`<button class="chip" data-r="${r}">RM ${r}</button>`).join('');
+$('chW').addEventListener('click',e=>{const c=e.target.closest('[data-w]');if(!c)return;$('krw').value=(+c.dataset.w).toLocaleString('en-US');fromKrw()});
+$('chR').addEventListener('click',e=>{const c=e.target.closest('[data-r]');if(!c)return;$('myr').value=c.dataset.r;fromMyr()});
+$('rateSave').addEventListener('click',()=>{const v=num($('rateIn').value);if(!(v>50&&v<2000)){toast('Type the won you get for RM1, e.g. 358');return}S.rate={v,at:new Date().toLocaleDateString('en-GB'),src:'mine'};save();refreshAll();toast('Rate updated')});
+async function live(quiet){
+  const btn=$('liveBtn');btn.textContent='Getting…';btn.disabled=true;
+  const srcs=[['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/myr.min.json',j=>[+j?.myr?.krw,j.date]],['https://latest.currency-api.pages.dev/v1/currencies/myr.min.json',j=>[+j?.myr?.krw,j.date]],['https://open.er-api.com/v6/latest/MYR',j=>[+j?.rates?.KRW,(j.time_last_update_utc||'').slice(5,16)]]];
+  let ok=false;
+  for(const [u,pick] of srcs){try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),8000);const r=await fetch(u,{signal:ac.signal,cache:'no-store'});clearTimeout(t);const [v,d]=pick(await r.json());if(v>50&&v<2000){S.rate={v:Math.round(v*100)/100,at:String(d||'today'),src:'live',ts:Date.now()};ok=true;break}}catch(e){}}
+  btn.textContent='Get live rate';btn.disabled=false;
+  if(ok){save();refreshAll();if(!quiet)toast(`Live rate: RM1 = ${won(R())}`)}else if(!quiet)toast('No internet right now — showing the last saved rate');
+}
+$('liveBtn').addEventListener('click',()=>live(false));
+
+/* ---------- SHOPPING ---------- */
+function shopRender(){
+  const whos=[...new Set(S.shop.map(s=>s.who).filter(Boolean))];
+  if(whoSel&&!whos.includes(whoSel))whoSel='';
+  $('whoF').innerHTML=whos.length?['',...whos].map(w=>`<button class="chip" data-who="${esc(w)}" aria-pressed="${w===whoSel}">${w?'For '+esc(w):'Everyone'}</button>`).join(''):'';
+  $('whoList').innerHTML=whos.map(w=>`<option value="${esc(w)}">`).join('');
+  const list=S.shop.filter(s=>!whoSel||s.who===whoSel);
+  let tb=0,tp=0;list.forEach(s=>{const t=(s.p||0)*(s.q||1);s.b?tb+=t:tp+=t});
+  $('tB').textContent=won(tb);$('tBr').textContent=rm(tb/R());$('tP').textContent=won(tp);$('tPr').textContent=rm(tp/R());
+  $('shopL').innerHTML=list.length?list.map(s=>{const t=(s.p||0)*(s.q||1);return `<article class="card si${s.b?' bought':''}" data-id="${esc(s.id)}">
+    <button class="ph" data-a="view" aria-label="View photo">${s.img?`<img data-k="${esc(s.img)}" alt="${esc(s.n)}">`:'No photo'}</button>
+    <div><h4>${esc(s.n)}</h4>
+    <div class="pr">${won(t)}<small>${rm(t/R())}</small></div>
+    <div class="meta">${(s.q||1)>1?`<span>${s.q} × ${won(s.p)}</span>`:''}${s.shop?`<span>${esc(s.shop)}</span>`:''}${s.who?`<span class="fw">For ${esc(s.who)}</span>`:''}</div>
+    <div class="acts"><button class="bt b" data-a="buy">${s.b?'Bought ✓':'Mark bought'}</button><button class="ic" data-a="edit" aria-label="Edit">${IED}</button><button class="ic" data-a="del" aria-label="Delete">${IDL}</button></div></div></article>`}).join('')
+    :`<div class="card empty">${S.shop.length?'Nothing for this person yet.':'No shopping items yet. Tap “Add shopping item” to snap a photo of something she wants to buy.'}</div>`;
+  hydrate($('shopL'));
+}
+$('whoF').addEventListener('click',e=>{const c=e.target.closest('[data-who]');if(!c)return;whoSel=c.dataset.who;shopRender()});
+$('shopL').addEventListener('click',e=>{
+  const bt=e.target.closest('[data-a]');if(!bt)return;const id=bt.closest('[data-id]').dataset.id,i=S.shop.findIndex(s=>s.id===id),s=S.shop[i];if(!s)return;
+  const a=bt.dataset.a;
+  if(a==='buy'){s.b=!s.b;save();shopRender()}
+  else if(a==='view'){if(s.img){imgUrl(s.img).then(u=>{$('vphI').src=u;$('vph').classList.add('on')})}else openSheet(s)}
+  else if(a==='edit')openSheet(s);
+  else if(a==='del'){S.shop.splice(i,1);save();shopRender();toast(`Deleted “${s.n}”`,()=>{S.shop.splice(i,0,s);save();shopRender()})}
+});
+$('vph').addEventListener('click',()=>$('vph').classList.remove('on'));
+function setPh(src){shImg=src||'';$('shPh').innerHTML=src?`<img data-k="${esc(src)}" alt="">`:'No photo';hydrate($('shPh'))}
+function openSheet(s){shEdit=s?s.id:null;$('shTitle').textContent=s?'Edit shopping item':'Add shopping item';
+  $('shName').value=s?.n||'';$('shKrw').value=s?.p?(+s.p).toLocaleString('en-US'):'';$('shQty').value=s?.q||1;$('shShop').value=s?.shop||'';$('shWho').value=s?.who||whoSel||'';setPh(s?.img);$('shFile').value='';conv();$('sheet').classList.add('on')}
+function conv(){const p=num($('shKrw').value),q=Math.max(1,Math.round(num($('shQty').value))||1);$('shConv').textContent=p?`= ${rm(p*q/R())}${q>1?` for ${q}`:''}`:''}
+$('shKrw').addEventListener('input',()=>{const raw=$('shKrw').value.replace(/[^0-9]/g,'');$('shKrw').value=raw?(+raw).toLocaleString('en-US'):'';conv()});
+$('shQty').addEventListener('input',conv);
+$('shopAdd').addEventListener('click',()=>openSheet(null));
+$('shCancel').addEventListener('click',()=>$('sheet').classList.remove('on'));
+$('shPh').addEventListener('click',()=>$('shFile').click());
+function shrink(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res({b,d:c}):rej(),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url})}
+$('shFile').addEventListener('change',async()=>{
+  const f=$('shFile').files[0];if(!f)return;$('shPh').textContent='Loading…';$('shSave').disabled=true;
+  try{const {b}=await shrink(f,1200,.8);const k='p'+uid();await idb.put(k,b);setPh('idb:'+k)}
+  catch(e){try{const {d}=await shrink(f,600,.6);setPh(d.toDataURL('image/jpeg',.6))}catch(x){setPh('');toast('Could not load that photo')}}
+  $('shSave').disabled=false;
+});
+$('shopF').addEventListener('submit',e=>{e.preventDefault();
+  const n=$('shName').value.trim();if(!n){$('shName').focus();return}
+  const v={n,p:num($('shKrw').value),q:Math.max(1,Math.round(num($('shQty').value))||1),shop:$('shShop').value.trim(),who:$('shWho').value.trim(),img:shImg};
+  if(shEdit){Object.assign(S.shop.find(s=>s.id===shEdit)||{},v)}else S.shop.unshift({id:'s'+uid(),b:false,...v});
+  $('sheet').classList.remove('on');save();shopRender();toast(shEdit?'Saved':`Added “${n}”`);
+});
+
+/* ---------- CHECKLIST ---------- */
+const isDone=i=>i.s&&i.s.length?i.s.every(x=>x.d):!!i.d;
+function render(){
+  S.items.forEach(i=>{if(i.s&&i.s.length)i.d=i.s.every(x=>x.d)});
+  const n=S.items.length,d=S.items.filter(isDone).length,p=n?Math.round(d/n*100):0;
+  $('barI').style.width=p+'%';$('pct').textContent=p+'%';
+  $('ttl').textContent=n&&d===n?'Ready to fly!':`${n-d} of ${n} left to pack`;
+  const items=S.items.filter(i=>filter==='all'||(filter==='done')===isDone(i));
+  $('list').innerHTML=items.length?items.map(i=>{
+    const subs=i.s||[],sd=subs.filter(x=>x.d).length,op=openIds.has(i.id);
+    const main=editing===i.id
+      ?`<div class="row"><input class="ed" id="edIn" value="${esc(i.t)}" maxlength="120" aria-label="Rename item"><button class="ic" data-a="ok" aria-label="Save">${ICK.replace('#fff','currentColor')}</button></div>`
+      :`<div class="row"><button class="ck${subs.length&&sd<subs.length?' lock':''}" data-a="tick" aria-label="${isDone(i)?'Untick':'Tick'} ${esc(i.t)}"><span>${ICK}</span></button><span class="tx">${esc(i.t)}${subs.length?`<span class="cnt">${sd}/${subs.length}</span>`:''}${i.k?'<span class="tag">Korea tip</span>':''}</span><button class="ic exp" data-a="exp" aria-label="${op?'Hide':'Show'} sub-items" aria-expanded="${op}">${IEX}</button><button class="ic" data-a="ed" aria-label="Rename">${IED}</button><button class="ic" data-a="del" aria-label="Delete">${IDL}</button></div>`;
+    const sub=op?`<ul class="sub">${subs.map(x=>editing===x.id
+      ?`<li data-sid="${esc(x.id)}"><div class="row"><input class="ed" id="edIn" value="${esc(x.t)}" maxlength="120" aria-label="Rename sub-item"><button class="ic" data-a="ok" aria-label="Save">${ICK.replace('#fff','currentColor')}</button></div></li>`
+      :`<li data-sid="${esc(x.id)}" class="${x.d?'done':''}"><div class="row"><button class="ck" data-a="stick" aria-label="${x.d?'Untick':'Tick'} ${esc(x.t)}"><span>${ICK}</span></button><span class="tx">${esc(x.t)}</span><button class="ic" data-a="sed" aria-label="Rename">${IED}</button><button class="ic" data-a="sdel" aria-label="Delete">${IDL}</button></div></li>`).join('')}
+      <li><form class="subadd" data-a="sadd"><input class="fld" placeholder="Add sub-item…" maxlength="120" aria-label="New sub-item for ${esc(i.t)}"><button class="btn">Add</button></form></li></ul>`:'';
+    return `<li data-id="${esc(i.id)}" class="${isDone(i)?'done':''}${op?' open':''}">${main}${sub}</li>`}).join('')
+    :`<li class="empty">${filter==='done'?'Nothing packed yet.':filter==='todo'?'Everything is packed!':'No items yet — add one above.'}</li>`;
+  if(editing){const e=$('edIn');if(e){e.focus();e.setSelectionRange(e.value.length,e.value.length)}}
+  const all=n>0&&d===n;if(all&&!render.was&&render.ready)party();render.was=all;render.ready=true;
+}
+function findSub(li){const pid=li.closest('[data-id]').dataset.id,it=S.items.find(i=>i.id===pid),sid=li.closest('[data-sid]')?.dataset.sid;return{it,sid,si:it&&it.s?it.s.findIndex(x=>x.id===sid):-1}}
+function commitEdit(){const e=$('edIn');if(!e)return;const v=e.value.trim();let t=S.items.find(i=>i.id===editing);if(!t)S.items.forEach(i=>(i.s||[]).forEach(x=>{if(x.id===editing)t=x}));editing=null;if(t&&v&&v!==t.t){t.t=v;save()}render()}
+$('list').addEventListener('click',ev=>{
+  const bt=ev.target.closest('[data-a]');if(!bt||bt.tagName==='FORM')return;const li=bt.closest('[data-id]');if(!li)return;
+  const id=li.dataset.id,idx=S.items.findIndex(i=>i.id===id),it=S.items[idx];if(!it)return;const a=bt.dataset.a;
+  if(a==='tick'){
+    if(it.s&&it.s.length){const left=it.s.filter(x=>!x.d).length;if(left){openIds.add(id);render();toast(`Tick the ${left} sub-item${left>1?'s':''} first`);return}toast('Untick a sub-item to unmark this');return}
+    it.d=!it.d;save();render()}
+  else if(a==='exp'){openIds.has(id)?openIds.delete(id):openIds.add(id);render()}
+  else if(a==='ed'){editing=id;render()}
+  else if(a==='ok')commitEdit();
+  else if(a==='del'){S.items.splice(idx,1);save();render();toast(`Deleted “${it.t}”`,()=>{S.items.splice(idx,0,it);save();render()})}
+  else if(a==='stick'||a==='sed'||a==='sdel'){const {sid,si}=findSub(bt);const x=it.s[si];if(!x)return;
+    if(a==='stick'){x.d=!x.d;save();render()}
+    else if(a==='sed'){editing=sid;render()}
+    else{it.s.splice(si,1);save();render();toast(`Deleted “${x.t}”`,()=>{it.s.splice(si,0,x);save();render()})}}
+});
+$('list').addEventListener('submit',ev=>{ev.preventDefault();const f=ev.target,inp=f.querySelector('input'),v=inp.value.trim();if(!v)return;const it=S.items.find(i=>i.id===f.closest('[data-id]').dataset.id);if(!it)return;
+  it.s=it.s||[];it.s.push({id:'u'+uid(),t:v,d:false});it.d=false;
+  save();render();const n=document.querySelector(`[data-id="${CSS.escape(it.id)}"] .subadd input`);if(n)n.focus()});
+$('list').addEventListener('keydown',ev=>{if(ev.target.id==='edIn'){if(ev.key==='Enter'){ev.preventDefault();commitEdit()}if(ev.key==='Escape'){editing=null;render()}}});
+$('list').addEventListener('focusout',ev=>{if(ev.target.id==='edIn')setTimeout(()=>{if(editing&&document.activeElement?.dataset?.a!=='ok')commitEdit()},120)});
+$('addF').addEventListener('submit',ev=>{ev.preventDefault();const v=$('addIn').value.trim();if(!v)return;S.items.unshift({id:'n'+uid(),t:v,d:false});$('addIn').value='';if(filter==='done')setF('all');save();render();toast(`Added “${v}”`)});
+function setF(f){filter=f;document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f===f));render()}
+document.querySelectorAll('.tabs button').forEach(x=>x.addEventListener('click',()=>setF(x.dataset.f)));
+let armed=0;$('reset').addEventListener('click',()=>{
+  if(Date.now()-armed>3000){armed=Date.now();$('reset').textContent='Tap again to untick all';setTimeout(()=>$('reset').textContent='Untick all (return trip)',3000);return}
+  const prev=JSON.stringify(S.items);S.items.forEach(i=>{i.d=false;(i.s||[]).forEach(x=>x.d=false)});armed=0;$('reset').textContent='Untick all (return trip)';save();render();
+  toast('All items unticked',()=>{S.items=JSON.parse(prev);save();render()});
+});
+$('copy').addEventListener('click',async()=>{
+  const txt='KOREA LIST\n'+S.items.map(i=>(isDone(i)?'[x] ':'[ ] ')+i.t+(i.s||[]).map(x=>'\n    '+(x.d?'[x] ':'[ ] ')+x.t).join('')).join('\n');
+  try{await navigator.clipboard.writeText(txt);toast('List copied')}catch(e){toast('Could not copy on this device')}
+});
+function cd(){
+  const el=$('cd');
+  if(!S.flight){el.innerHTML='<button class="setf" id="fdOpen">Set flight date & time</button>';return}
+  const t=new Date(S.flight).getTime()-Date.now();
+  if(isNaN(t)){S.flight='';return cd()}
+  if(t<=0){el.innerHTML='<b>Bon voyage!</b><button class="setf" id="fdOpen" style="margin-left:auto">Edit</button>';return}
+  const D=Math.floor(t/864e5),H=Math.floor(t%864e5/36e5),M=Math.floor(t%36e5/6e4);
+  el.innerHTML=`<b>${D}</b><span>days</span><b>${H}</b><span>hrs</span><b>${M}</b><span>min to fly</span><button class="setf" id="fdOpen" style="margin-left:auto" aria-label="Edit flight time">Edit</button>`;
+}
+$('cd').addEventListener('click',ev=>{if(ev.target.id==='fdOpen'){$('fdIn').value=S.flight||'';$('fdlg').classList.add('on');$('fdIn').focus()}});
+$('fdSave').addEventListener('click',()=>{S.flight=$('fdIn').value;$('fdlg').classList.remove('on');save();cd()});
+$('fdCancel').addEventListener('click',()=>$('fdlg').classList.remove('on'));
+function party(){
+  $('yay').classList.add('on');const cols=['#7a1f3d','#f06292','#fbd3e0','#fff'];
+  for(let i=0;i<60;i++){const c=document.createElement('i');c.className='cf';c.style.left=Math.random()*100+'vw';c.style.background=cols[i%4];c.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}
+}
+$('yayX').addEventListener('click',()=>$('yay').classList.remove('on'));
+
+function refreshAll(){fxText();lastFx==='krw'?fromKrw():fromMyr();shopRender();conv()}
+refreshAll();render();cd();setInterval(cd,30000);note();
+go('fx');
+if(S.rate.src!=='mine'&&!(S.rate.ts>Date.now()-3*36e5))live(true);
+}
+</script>
+</body>
+</html>
