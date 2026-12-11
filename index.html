@@ -182,6 +182,45 @@ ul{list-style:none;margin:0;padding:0}
 .tools{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px}
 .lnk{border:0;background:none;color:var(--blue);font-weight:700;font-size:14px;padding:10px 4px;min-height:44px}.lnk.warn{color:var(--red)}
 </style>
+<style>
+#flWrap{display:grid;gap:10px;margin-top:12px}
+.fl{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.flh{width:100%;border:0;background:#7a1f3d;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;text-align:left;min-height:56px}
+.flh.ret{background:#e04a82}
+.flh small{display:block;font-size:12px;font-weight:700;color:#fbd3e0}
+.flh b{font:400 19px/1.2 Jua,sans-serif;overflow-wrap:anywhere}
+.flh svg{width:20px;height:20px;flex:none;transition:transform .2s}.fl.open .flh svg{transform:rotate(90deg)}
+.flb{display:none}.fl.open .flb{display:block}
+.rt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;color:var(--ink)}
+.rt .c{font:400 30px/1 Jua,sans-serif}
+.rt small{display:block;font-size:12px;font-weight:700;color:var(--mut);margin-top:4px}
+.rt .e{text-align:right}
+.rt .pl{color:var(--red);font-size:22px}
+.fg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.fg div{background:var(--card);padding:8px 14px}
+.fg small{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+.fg b{font-size:16px;overflow-wrap:anywhere}
+.tl{padding:8px 14px}
+.tl div{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:15px}
+.tl b{white-space:nowrap}
+.tl p{margin:4px 0 0;font-size:12px;color:var(--mut)}
+.db{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px 14px}
+.db button{flex:1 1 40%;border:2px solid var(--line);background:none;border-radius:12px;min-height:44px;font-weight:800;font-size:14px;color:var(--blue);padding:0 8px}
+.db button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.db button i{font-style:normal;font-size:12px;opacity:.85}
+.ht{padding:12px 14px;color:var(--ink)}
+.ht p{margin:2px 0;overflow-wrap:anywhere}.ht .ko{font-size:17px;font-weight:700}
+.dv{position:fixed;inset:0;z-index:9;background:#fff;color:#4b1528;display:none;flex-direction:column}
+.dv.on{display:flex}
+.dvh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
+.dvh h3{margin:0;font-size:22px}
+.dvb{flex:1;overflow-y:auto;padding:14px;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.dvb figure{margin:0 0 18px}.dvb img{width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+.dvb figure div{display:flex;gap:8px;margin-top:8px}.dvb figure .btn{flex:1}
+.dvb .tip{font-size:13px;color:var(--mut);margin:0 0 12px}
+.taxi{font:400 clamp(30px,9vw,44px)/1.3 Jua,sans-serif;color:#4b1528;overflow-wrap:anywhere;margin:10px 0 16px}
+.fsh .two .fld{min-width:0}
+</style>
 <section class="view" id="v-list" aria-label="Packing checklist" hidden>
   <div class="pass">
     <h2 id="ttl">Korea packing list</h2>
@@ -189,6 +228,7 @@ ul{list-style:none;margin:0;padding:0}
     <div class="fdlg" id="fdlg"><input type="datetime-local" id="fdIn" aria-label="Flight date and time"><button class="setf" id="fdSave">Save</button><button class="setf" id="fdCancel">Cancel</button></div>
     <div class="prog"><div class="bar"><i id="barI"></i></div><div class="pct" id="pct">0%</div></div>
   </div>
+  <div id="flWrap"></div>
   <nav class="tabs" aria-label="Filter">
     <button data-f="all" aria-pressed="true">All</button>
     <button data-f="todo" aria-pressed="false">To pack</button>
@@ -263,6 +303,8 @@ ul{list-style:none;margin:0;padding:0}
 </form></div>
 <div class="view-ph" id="vph"><div><img id="vphI" alt=""><button class="btn" id="vphSave" type="button">Save to Photos / Share</button><p>Tap anywhere else to close</p></div></div>
 <div class="sheet" id="bkSheet"><form id="bkF"><h3>Restore backup</h3><p class="note">Paste the backup text you copied earlier. This replaces the list on this phone.</p><textarea id="bkTxt" aria-label="Backup text"></textarea><div class="sbtns"><button type="button" class="btn ghost" id="bkCancel">Cancel</button><button class="btn red">Restore</button></div></form></div>
+<div class="sheet fsh" id="fSheet"><form id="fForm"><h3 id="fTitle">Flight details</h3><div id="fFields"></div><div class="sbtns"><button type="button" class="btn ghost" id="fCancel">Cancel</button><button class="btn red">Save</button></div></form></div>
+<div class="dv" id="dv" role="dialog" aria-label="Documents"><div class="dvh"><h3 id="dvT">Boarding pass</h3><button class="btn" id="dvX" type="button">Close</button></div><div class="dvb" id="dvB"></div><input type="file" id="dvFile" accept="image/*" multiple hidden></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Undo</button></div>
 <div class="yay" id="yay" role="dialog" aria-label="All packed"><div><h2>All packed!</h2><p>Everything is in the bag. Have a wonderful trip to Korea, sayang.</p><button class="btn" id="yayX">Thank you</button></div></div>
 
@@ -451,7 +493,7 @@ function cd(){
   el.innerHTML=`<b>${D}</b><span>days</span><b>${H}</b><span>hrs</span><b>${M}</b><span>min to fly</span><button class="setf" id="fdOpen" style="margin-left:auto" aria-label="Edit flight time">Edit</button>`;
 }
 $('cd').addEventListener('click',ev=>{if(ev.target.id==='fdOpen'){$('fdIn').value=S.flight||'';$('fdlg').classList.add('on');$('fdIn').focus()}});
-$('fdSave').addEventListener('click',()=>{S.flight=$('fdIn').value;$('fdlg').classList.remove('on');save();cd()});
+$('fdSave').addEventListener('click',()=>{S.flight=$('fdIn').value;S.fl.out.dep=S.flight;flRender();$('fdlg').classList.remove('on');save();cd()});
 $('fdCancel').addEventListener('click',()=>$('fdlg').classList.remove('on'));
 function party(){
   $('yay').classList.add('on');const cols=['#7a1f3d','#f06292','#fbd3e0','#fff'];
@@ -459,7 +501,87 @@ function party(){
 }
 $('yayX').addEventListener('click',()=>$('yay').classList.remove('on'));
 
-function refreshAll(){fxText();lastFx==='krw'?fromKrw():fromMyr();shopRender();conv()}
+/* ---------- FLIGHT, DOCUMENTS, HOTEL ---------- */
+S.fl=S.fl||{};S.fl.out=Object.assign({from:'KUL',to:'ICN'},S.fl.out||{});S.fl.ret=Object.assign({from:'ICN',to:'KUL'},S.fl.ret||{});
+if(S.flight&&!S.fl.out.dep)S.fl.out.dep=S.flight;
+S.docs=Object.assign({bpo:[],bpr:[],et:[],keta:[],hb:[]},S.docs||{});S.hotel=S.hotel||{};
+const openFl=new Set(['out']);
+const TZ={KUL:8,PEN:8,BKI:8,KCH:8,JHB:8,SIN:8,ICN:9,GMP:9,PUS:9,CJU:9,TAE:9};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const tm=t=>{const d=new Date(t);let h=d.getHours(),m=d.getMinutes();const ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
+const dt=t=>{const d=new Date(t);return `${d.getDate()} ${MON[d.getMonth()]}, ${tm(t)}`};
+const dash=v=>v?esc(v):'—';
+const FF=[['air','Airline','AirAsia X'],['no','Flight number','D7 506'],['pnr','Booking code','X7K2PQ'],['from','From airport (code)','KUL'],['fromT','From terminal','klia2'],['dep','Departure (local time)','','datetime-local'],['to','To airport (code)','ICN'],['toT','To terminal','T1'],['arr','Arrival (local time there)','','datetime-local'],['seat','Seat','24A'],['gate','Gate','P12'],['board','Boarding time','','time'],['bagC','Checked baggage (kg)','25','num'],['bagH','Cabin baggage (kg)','7','num']];
+const HF=[['n','Hotel name','Hotel name'],['en','Address in English',''],['ko','Address in Korean (for taxi)',''],['ph','Hotel phone','+82 2 …'],['ci','Check-in date','','date'],['co','Check-out date','','date']];
+const ICH='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg>';
+function legCard(k){
+  const f=S.fl[k],out=k==='out',dep=parseLocal(f.dep),arr=parseLocal(f.arr),op=openFl.has(k);
+  const head=(f.air||f.no)?`${esc(f.air||'')}${f.air&&f.no?' · ':''}${esc(f.no||'')}`:'Add flight details';
+  let dur='';if(dep&&arr&&!isNaN(dep)&&!isNaN(arr)){const ms=(arr-dep)-((TZ[(f.to||'').toUpperCase()]??8)-(TZ[(f.from||'').toUpperCase()]??8))*36e5;if(ms>0&&ms<864e5)dur=`${Math.floor(ms/36e5)} h ${Math.round(ms%36e5/6e4)} m`}
+  let board='';if(f.board&&!isNaN(dep)){const [h,m]=f.board.split(':').map(Number),d=new Date(dep);d.setHours(h,m,0,0);if(d.getTime()>dep+36e5)d.setDate(d.getDate()-1);board=tm(d.getTime())}
+  const tl=!isNaN(dep)?`<div class="tl">
+    <div><span>${out?'Leave home by':'Leave hotel by'}</span><b>${dt(dep-(out?4:3.5)*36e5)}</b></div>
+    <div><span>Be at the airport by</span><b>${tm(dep-3*36e5)}</b></div>
+    <div><span>Check-in counter closes</span><b>${tm(dep-60*6e4)}</b></div>
+    <div><span>Boarding</span><b>${board||tm(dep-45*6e4)}</b></div>
+    ${dur?`<div><span>Flight time</span><b>${dur}</b></div>`:''}
+    <p>Suggested times for an international flight. Check-in usually closes about 60 min before departure — her airline’s booking shows the exact time.</p></div>`:'';
+  const n=a=>a.length?`<i> (${a.length})</i>`:'';
+  const bp=out?'bpo':'bpr';
+  return `<section class="fl${op?' open':''}" data-leg="${k}">
+  <button class="flh${out?'':' ret'}" data-fa="tog" aria-expanded="${op}"><span><small>${out?'Going to Seoul':'Coming home'}</small><b>${head}</b></span>${ICH}</button>
+  <div class="flb">
+   <div class="rt"><div><div class="c">${dash((f.from||'').toUpperCase())}</div><small>${f.fromT?esc(f.fromT)+' · ':''}${!isNaN(dep)?dt(dep):'Time not set'}</small></div><div class="pl" aria-hidden="true">✈</div>
+   <div class="e"><div class="c">${dash((f.to||'').toUpperCase())}</div><small>${f.toT?esc(f.toT)+' · ':''}${!isNaN(arr)?dt(arr):'Time not set'}</small></div></div>
+   <div class="fg"><div><small>Booking code</small><b>${dash(f.pnr)}</b></div><div><small>Seat</small><b>${dash(f.seat)}</b></div>
+   <div><small>Gate</small><b>${dash(f.gate)}</b></div><div><small>Baggage</small><b>${f.bagC||f.bagH?`${f.bagC?esc(f.bagC)+' kg':'—'}${f.bagH?' + '+esc(f.bagH)+' kg cabin':''}`:'—'}</b></div></div>
+   ${tl}
+   <div class="db"><button class="pri" data-fa="doc" data-d="${bp}">Boarding pass${n(S.docs[bp])}</button><button data-fa="doc" data-d="et">E-ticket${n(S.docs.et)}</button>${out?`<button data-fa="doc" data-d="keta">K-ETA${n(S.docs.keta)}</button>`:''}<button data-fa="edit">Edit details</button></div>
+  </div></section>`;
+}
+function hotelCard(){
+  const h=S.hotel,op=openFl.has('hotel');
+  return `<section class="fl${op?' open':''}" data-leg="hotel"><button class="flh ret" style="background:#993556" data-fa="tog" aria-expanded="${op}"><span><small>Where she’s staying</small><b>${h.n?esc(h.n):'Add hotel details'}</b></span>${ICH}</button>
+  <div class="flb"><div class="ht">${h.ko?`<p class="ko">${esc(h.ko)}</p>`:''}${h.en?`<p>${esc(h.en)}</p>`:''}${h.ph?`<p>Phone: ${esc(h.ph)}</p>`:''}${h.ci||h.co?`<p>Stay: ${dash(h.ci)} → ${dash(h.co)}</p>`:''}${!h.ko&&!h.en?'<p style="color:var(--mut)">Add the hotel address, in Korean too, so she can show it to taxi drivers.</p>':''}</div>
+  <div class="db">${h.ko||h.en?'<button class="pri" data-fa="taxi">Show to taxi driver</button>':''}<button data-fa="doc" data-d="hb">Hotel booking${S.docs.hb.length?`<i> (${S.docs.hb.length})</i>`:''}</button><button data-fa="hedit">Edit hotel</button></div></div></section>`;
+}
+function flRender(){$('flWrap').innerHTML=legCard('out')+legCard('ret')+hotelCard()}
+let fMode=null;
+function openForm(mode){fMode=mode;const isH=mode==='hotel',src=isH?S.hotel:S.fl[mode],defs=isH?HF:FF;
+  $('fTitle').textContent=isH?'Hotel details':mode==='out'?'Flight to Seoul':'Flight home';
+  $('fFields').innerHTML=defs.map(([k,l,ph,t])=>`<label class="lbl" for="ff_${k}">${l}</label><input class="fld" id="ff_${k}" data-k="${k}" ${t==='datetime-local'||t==='date'||t==='time'?`type="${t}"`:t==='num'?'inputmode="numeric"':'autocomplete="off"'} placeholder="${esc(ph)}" value="${esc(src[k]||'')}" maxlength="120">`).join('');
+  $('fSheet').classList.add('on');document.body.classList.add('lock')}
+function closeForm(){$('fSheet').classList.remove('on');document.body.classList.remove('lock')}
+$('fCancel').addEventListener('click',closeForm);
+$('fForm').addEventListener('submit',e=>{e.preventDefault();const tgt=fMode==='hotel'?S.hotel:S.fl[fMode];
+  $('fFields').querySelectorAll('input').forEach(i=>{tgt[i.dataset.k]=i.value.trim()});
+  if(fMode==='out'){S.flight=S.fl.out.dep||'';cd()}
+  closeForm();save();flRender();toast('Saved')});
+let dvKey=null;
+const DT={bpo:'Boarding pass — to Seoul',bpr:'Boarding pass — home',et:'E-ticket / booking',keta:'K-ETA approval',hb:'Hotel booking'};
+const DTIP={bpo:'Add a screenshot of her boarding pass from the airline app or email. Turn the phone brightness up when the scanner reads it.',bpr:'Add the return boarding pass screenshot after online check-in.',et:'Add screenshots of the flight booking or e-ticket.',keta:'Add a screenshot of her approved K-ETA.',hb:'Add screenshots of the hotel booking.'};
+function dvRender(){const a=S.docs[dvKey]||[];
+  $('dvB').innerHTML=`<p class="tip">${DTIP[dvKey]||''}</p><button class="btn red" type="button" id="dvAdd" style="width:100%;margin-bottom:16px">+ Add photo / screenshot</button>`+a.map(k=>`<figure><img data-k="${esc(k)}" alt=""><div><button class="btn ghost" type="button" data-dv="share" data-k="${esc(k)}">Save / Share</button><button class="btn ghost" type="button" data-dv="del" data-k="${esc(k)}">Delete</button></div></figure>`).join('');
+  hydrate($('dvB'))}
+function openDocs(k){dvKey=k;$('dvT').textContent=DT[k];dvRender();$('dv').classList.add('on');document.body.classList.add('lock')}
+function closeDv(){$('dv').classList.remove('on');document.body.classList.remove('lock');flRender()}
+$('dvX').addEventListener('click',closeDv);
+$('dvB').addEventListener('click',async e=>{
+  if(e.target.id==='dvAdd'){$('dvFile').click();return}
+  const b=e.target.closest('[data-dv]');if(!b)return;const k=b.dataset.k;
+  if(b.dataset.dv==='del'){const a=S.docs[dvKey],i=a.indexOf(k);if(i<0)return;a.splice(i,1);save();dvRender();toast('Photo deleted',()=>{a.splice(i,0,k);save();if($('dv').classList.contains('on'))dvRender()})}
+  else{const u=await imgUrl(k);if(u)shareImg(u,DT[dvKey])}
+});
+$('dvFile').addEventListener('change',async()=>{const fs=[...$('dvFile').files];$('dvFile').value='';if(!fs.length)return;toast('Adding photo…');
+  for(const f of fs){try{const {b}=await shrink(f,1800,.88);const k='d'+uid();await idb.put(k,b);S.docs[dvKey].push('idb:'+k)}catch(e){try{const {d}=await shrink(f,900,.7);S.docs[dvKey].push(d.toDataURL('image/jpeg',.7))}catch(x){toast('Could not add that photo')}}}
+  save();dvRender();toast('Added')});
+$('flWrap').addEventListener('click',e=>{const b=e.target.closest('[data-fa]');if(!b)return;const leg=b.closest('[data-leg]').dataset.leg,a=b.dataset.fa;
+  if(a==='tog'){openFl.has(leg)?openFl.delete(leg):openFl.add(leg);flRender()}
+  else if(a==='edit')openForm(leg);else if(a==='hedit')openForm('hotel');else if(a==='doc')openDocs(b.dataset.d);
+  else if(a==='taxi'){dvKey=null;$('dvT').textContent='Please take me here';$('dvB').innerHTML=`${S.hotel.ko?`<p class="taxi">${esc(S.hotel.ko)}</p>`:''}${S.hotel.n?`<p style="font-size:20px;font-weight:800">${esc(S.hotel.n)}</p>`:''}${S.hotel.en?`<p>${esc(S.hotel.en)}</p>`:''}${S.hotel.ph?`<p style="font-size:20px">☎ ${esc(S.hotel.ph)}</p>`:''}`;$('dv').classList.add('on');document.body.classList.add('lock')}});
+async function shareImg(u,name){try{const b=await (await fetch(u)).blob();const f=new File([b],((name||'photo').replace(/[^\w ]+/g,'').trim()||'photo')+'.jpg',{type:b.type||'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else toast('Press and hold the photo, then tap Save to Photos')}catch(e){if(e&&e.name!=='AbortError')toast('Press and hold the photo, then tap Save to Photos')}}
+
+function refreshAll(){fxText();lastFx==='krw'?fromKrw():fromMyr();shopRender();conv();flRender()}
 refreshAll();render();cd();setInterval(cd,30000);note();
 go('fx');
 const stale=()=>S.rate.src!=='mine'&&!(S.rate.ts>Date.now()-3*36e5);
@@ -468,7 +590,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 $('bkCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('PIKA-BACKUP '+JSON.stringify(S));toast('Backup copied — paste it in Notes or WhatsApp to keep it safe')}catch(e){toast('Could not copy on this device')}});
 $('bkOpen').addEventListener('click',()=>{$('bkTxt').value='';$('bkSheet').classList.add('on');document.body.classList.add('lock')});
 $('bkCancel').addEventListener('click',()=>{$('bkSheet').classList.remove('on');document.body.classList.remove('lock')});
-$('bkF').addEventListener('submit',e=>{e.preventDefault();try{const t=$('bkTxt').value.trim().replace(/^PIKA-BACKUP\s*/,'');const n=JSON.parse(t);if(!n||!Array.isArray(n.items))throw 0;const prev=JSON.stringify(S);S=Object.assign({items:[],shop:[],rate:{v:320,at:'',src:'set'},flight:''},n);save();refreshAll();render();cd();$('bkSheet').classList.remove('on');document.body.classList.remove('lock');toast('Backup restored',()=>{S=JSON.parse(prev);save();refreshAll();render();cd()})}catch(x){toast('That doesn’t look like a Traveling Pika backup')}});
+$('bkF').addEventListener('submit',e=>{e.preventDefault();try{const t=$('bkTxt').value.trim().replace(/^PIKA-BACKUP\s*/,'');const n=JSON.parse(t);if(!n||!Array.isArray(n.items))throw 0;const prev=JSON.stringify(S);S=Object.assign({items:[],shop:[],rate:{v:320,at:'',src:'set'},flight:'',fl:{out:{from:'KUL',to:'ICN'},ret:{from:'ICN',to:'KUL'}},docs:{bpo:[],bpr:[],et:[],keta:[],hb:[]},hotel:{}},n);S.docs=Object.assign({bpo:[],bpr:[],et:[],keta:[],hb:[]},S.docs);save();refreshAll();render();cd();$('bkSheet').classList.remove('on');document.body.classList.remove('lock');toast('Backup restored',()=>{S=JSON.parse(prev);save();refreshAll();render();cd()})}catch(x){toast('That doesn’t look like a Traveling Pika backup')}});
 if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
