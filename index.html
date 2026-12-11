@@ -21,9 +21,10 @@
    PICTURE the live calculator, the photo cards, the list - each tab's tool is the picture
    COLOUR burgundy + rose pink on white; always light, even in Dark Mode
    TYPE Jua for titles + big numbers, Nunito for text. LAYOUT one column, bottom tab bar */
-:root{color-scheme:light;--bg:light-dark(#ffffff,#22090f);--tint:light-dark(#fdeef4,#3a1424);--card:light-dark(#fff,#33121f);--ink:light-dark(#4b1528,#fbeaf0);--mut:light-dark(#993556,#e9a3bd);--line:light-dark(#f4c0d1,#5a2338);--red:light-dark(#e04a82,#f06292);--blue:light-dark(#7a1f3d,#b83a66);--ok:light-dark(#7a1f3d,#f06292);--gold:#f7a8c4}
+:root{color-scheme:light;--bg:#ffffff;--tint:#fdeef4;--card:#ffffff;--ink:#4b1528;--mut:#993556;--line:#f4c0d1;--red:#e04a82;--blue:#7a1f3d;--ok:#7a1f3d;--gold:#f7a8c4}
 :root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
+html,body{background:#ffffff}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
