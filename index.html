@@ -26,7 +26,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{background:#ffffff}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body.lock{overflow:hidden}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .wrap{max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) max(4vw,14px) 14px}
 .view[hidden]{display:none}
@@ -199,6 +200,7 @@ ul{list-style:none;margin:0;padding:0}
 </section>
 
 <p class="note" id="note"></p>
+<div class="bk">Backup:<button class="lnk" id="bkCopy">Copy backup</button>·<button class="lnk" id="bkOpen">Restore backup</button></div>
 </div>
 
 <!-- ============ BOTTOM NAV, SHEETS, TOAST ============ -->
@@ -223,6 +225,10 @@ ul{list-style:none;margin:0;padding:0}
 .view-ph{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.92);display:none;place-items:center;padding:16px}
 .view-ph.on{display:grid}.view-ph img{max-width:100%;max-height:82vh;border-radius:12px}
 .view-ph p{color:#fff;text-align:center;font-size:13px;margin:10px 0 0}
+.view-ph .btn{display:block;margin:12px auto 0;background:#fff;color:#7a1f3d}
+.bk{display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:13px;color:var(--mut)}
+.bk .lnk{font-size:13px;min-height:40px}
+#bkTxt{width:100%;min-height:140px;border:2px solid var(--line);border-radius:14px;padding:10px;font-size:16px;background:var(--bg)}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 10px 10px 16px;display:flex;gap:12px;align-items:center;transition:.25s;font-weight:600;font-size:14px;max-width:92vw;z-index:10}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:none;color:var(--bg);font-weight:800;text-decoration:underline;min-height:36px}
@@ -255,7 +261,8 @@ ul{list-style:none;margin:0;padding:0}
   <datalist id="whoList"></datalist>
   <div class="sbtns"><button type="button" class="btn ghost" id="shCancel">Cancel</button><button class="btn red" id="shSave">Save</button></div>
 </form></div>
-<div class="view-ph" id="vph"><div><img id="vphI" alt=""><p>Press and hold the photo to save it to Photos · tap to close</p></div></div>
+<div class="view-ph" id="vph"><div><img id="vphI" alt=""><button class="btn" id="vphSave" type="button">Save to Photos / Share</button><p>Tap anywhere else to close</p></div></div>
+<div class="sheet" id="bkSheet"><form id="bkF"><h3>Restore backup</h3><p class="note">Paste the backup text you copied earlier. This replaces the list on this phone.</p><textarea id="bkTxt" aria-label="Backup text"></textarea><div class="sbtns"><button type="button" class="btn ghost" id="bkCancel">Cancel</button><button class="btn red">Restore</button></div></form></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Undo</button></div>
 <div class="yay" id="yay" role="dialog" aria-label="All packed"><div><h2>All packed!</h2><p>Everything is in the bag. Have a wonderful trip to Korea, sayang.</p><button class="btn" id="yayX">Thank you</button></div></div>
 
@@ -267,7 +274,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 let S=JSON.parse($('state').textContent);
 try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l&&l.savedAt>S.savedAt)S=l}catch(e){}
-S.items=S.items||[];S.shop=S.shop||[];S.rate=S.rate||{v:358,at:'',src:'set'};S.flight=S.flight||'';
+S.items=S.items||[];S.shop=S.shop||[];S.rate=S.rate||{v:320,at:'',src:'set'};S.flight=S.flight||'';
 let filter='all',editing=null,openIds=new Set(),last=null,timer=null,shEdit=null,shImg='',whoSel='';
 const ICK='<svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const IED='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13.5 3.5l3 3L7 16H4v-3z"/></svg>';
@@ -276,17 +283,21 @@ const IEX='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-wid
 const won=n=>'₩'+Math.round(n||0).toLocaleString('en-US');
 const rm=n=>'RM '+(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const num=s=>{const v=parseFloat(String(s).replace(/[^0-9.]/g,''));return isFinite(v)?v:0};
-const R=()=>S.rate.v>0?S.rate.v:358;
+const numDec=s=>{s=String(s).trim();if(s.includes(',')&&!s.includes('.'))s=s.replace(',','.');else s=s.replace(/,/g,'');return num(s)};
+function fmtWon(inp){const pos=inp.selectionStart??inp.value.length,before=inp.value.slice(0,pos).replace(/\D/g,'').length,raw=inp.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');inp.value=raw?(+raw).toLocaleString('en-US'):'';let i=0,c=0;while(i<inp.value.length&&c<before){if(/\d/.test(inp.value[i]))c++;i++}try{inp.setSelectionRange(i,i)}catch(e){}}
+const parseLocal=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v||'');return m?new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5]).getTime():NaN};
+const R=()=>S.rate.v>0?S.rate.v:320;
 
 /* ---------- save (this phone) ---------- */
-function save(){S.savedAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Phone storage is full — delete some photos')}}
+function save(){S.savedAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('Could not save on this phone — storage may be full')}}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}
 function note(){$('note').textContent='Saved on this phone. Open Traveling Pika from the Home Screen icon so everything stays in one place.'}
 const idb=(()=>{let p;const db=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open('pika',1);r.onupgradeneeded=()=>r.result.createObjectStore('img');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}));
   return{put:(k,v)=>db().then(d=>new Promise((res,rej)=>{const t=d.transaction('img','readwrite');t.objectStore('img').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})),
   get:k=>db().then(d=>new Promise((res,rej)=>{const r=d.transaction('img').objectStore('img').get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}})();
 const urls={};
 async function imgUrl(k){if(!k)return'';if(!k.startsWith('idb:'))return k;if(urls[k])return urls[k];try{const b=await idb.get(k.slice(4));return urls[k]=b?URL.createObjectURL(b):''}catch(e){return''}}
-function hydrate(root){(root||document).querySelectorAll('img[data-k]').forEach(async im=>{const u=await imgUrl(im.dataset.k);if(u)im.src=u})}
+function hydrate(root){(root||document).querySelectorAll('img[data-k]').forEach(async im=>{const u=await imgUrl(im.dataset.k);if(u)im.src=u;else im.replaceWith(document.createTextNode('No photo'))})}
 function toast(msg,undoFn){$('toastT').textContent=msg;last=undoFn||null;$('undo').style.display=undoFn?'':'none';$('toast').classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('on'),4000)}
 $('undo').addEventListener('click',()=>{if(last){last();last=null}$('toast').classList.remove('on')});
 
@@ -302,20 +313,20 @@ function fxText(){
   $('cheat').innerHTML=[1000,5000,10000,30000,50000,100000].map(w=>`<div><span>${won(w)}</span>${rm(w/R())}</div>`).join('');
 }
 let lastFx='myr';
-function fromMyr(){lastFx='myr';const v=num($('myr').value);$('krw').value=$('myr').value.trim()?Math.round(v*R()).toLocaleString('en-US'):''}
+function fromMyr(){lastFx='myr';const v=numDec($('myr').value);$('krw').value=$('myr').value.trim()?Math.round(v*R()).toLocaleString('en-US'):''}
 function fromKrw(){lastFx='krw';const v=num($('krw').value);$('myr').value=$('krw').value.trim()?(v/R()).toFixed(2):''}
 $('myr').addEventListener('input',fromMyr);
-$('krw').addEventListener('input',()=>{const raw=$('krw').value.replace(/[^0-9]/g,'');$('krw').value=raw?(+raw).toLocaleString('en-US'):'';fromKrw()});
+$('krw').addEventListener('input',()=>{fmtWon($('krw'));fromKrw()});
 $('chW').innerHTML=[1000,5000,10000,50000].map(w=>`<button class="chip" data-w="${w}">${won(w)}</button>`).join('');
 $('chR').innerHTML=[10,50,100,500].map(r=>`<button class="chip" data-r="${r}">RM ${r}</button>`).join('');
 $('chW').addEventListener('click',e=>{const c=e.target.closest('[data-w]');if(!c)return;$('krw').value=(+c.dataset.w).toLocaleString('en-US');fromKrw()});
 $('chR').addEventListener('click',e=>{const c=e.target.closest('[data-r]');if(!c)return;$('myr').value=c.dataset.r;fromMyr()});
-$('rateSave').addEventListener('click',()=>{const v=num($('rateIn').value);if(!(v>50&&v<2000)){toast('Type the won you get for RM1, e.g. 358');return}S.rate={v,at:new Date().toLocaleDateString('en-GB'),src:'mine'};save();refreshAll();toast('Rate updated')});
+$('rateSave').addEventListener('click',()=>{let v=numDec($('rateIn').value);if(v>0&&v<1)v=Math.round(100/v)/100;if(!(v>50&&v<2000)){toast('Type the won you get for RM1, e.g. 320');return}S.rate={v,at:new Date().toLocaleDateString('en-GB'),src:'mine'};save();refreshAll();toast('Rate updated')});
 async function live(quiet){
   const btn=$('liveBtn');btn.textContent='Getting…';btn.disabled=true;
   const srcs=[['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/myr.min.json',j=>[+j?.myr?.krw,j.date]],['https://latest.currency-api.pages.dev/v1/currencies/myr.min.json',j=>[+j?.myr?.krw,j.date]],['https://open.er-api.com/v6/latest/MYR',j=>[+j?.rates?.KRW,(j.time_last_update_utc||'').slice(5,16)]]];
   let ok=false;
-  for(const [u,pick] of srcs){try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),8000);const r=await fetch(u,{signal:ac.signal,cache:'no-store'});clearTimeout(t);const [v,d]=pick(await r.json());if(v>50&&v<2000){S.rate={v:Math.round(v*100)/100,at:String(d||'today'),src:'live',ts:Date.now()};ok=true;break}}catch(e){}}
+  for(const [u,pick] of srcs){try{const ac=new AbortController();const t=setTimeout(()=>ac.abort(),8000);const r=await fetch(u,{signal:ac.signal,cache:'no-store'});clearTimeout(t);const [v,d]=pick(await r.json());if(v>50&&v<2000){if(quiet&&S.rate.src==='mine'){ok=false;break}S.rate={v:Math.round(v*100)/100,at:String(d||'today'),src:'live',ts:Date.now()};ok=true;break}}catch(e){}}
   btn.textContent='Get live rate';btn.disabled=false;
   if(ok){save();refreshAll();if(!quiet)toast(`Live rate: RM1 = ${won(R())}`)}else if(!quiet)toast('No internet right now — showing the last saved rate');
 }
@@ -327,13 +338,13 @@ function shopRender(){
   if(whoSel&&!whos.includes(whoSel))whoSel='';
   $('whoF').innerHTML=whos.length?['',...whos].map(w=>`<button class="chip" data-who="${esc(w)}" aria-pressed="${w===whoSel}">${w?'For '+esc(w):'Everyone'}</button>`).join(''):'';
   $('whoList').innerHTML=whos.map(w=>`<option value="${esc(w)}">`).join('');
-  const list=S.shop.filter(s=>!whoSel||s.who===whoSel);
+  const list=S.shop.filter(s=>!whoSel||s.who===whoSel).sort((a,b)=>(a.b?1:0)-(b.b?1:0));
   let tb=0,tp=0;list.forEach(s=>{const t=(s.p||0)*(s.q||1);s.b?tb+=t:tp+=t});
   $('tB').textContent=won(tb);$('tBr').textContent=rm(tb/R());$('tP').textContent=won(tp);$('tPr').textContent=rm(tp/R());
   $('shopL').innerHTML=list.length?list.map(s=>{const t=(s.p||0)*(s.q||1);return `<article class="card si${s.b?' bought':''}" data-id="${esc(s.id)}">
     <button class="ph" data-a="view" aria-label="View photo">${s.img?`<img data-k="${esc(s.img)}" alt="${esc(s.n)}">`:'No photo'}</button>
     <div><h4>${esc(s.n)}</h4>
-    <div class="pr">${won(t)}<small>${rm(t/R())}</small></div>
+    ${t?`<div class="pr">${won(t)}<small>${rm(t/R())}</small></div>`:`<div class="pr" style="color:var(--mut);font-size:16px">No price yet</div>`}
     <div class="meta">${(s.q||1)>1?`<span>${s.q} × ${won(s.p)}</span>`:''}${s.shop?`<span>${esc(s.shop)}</span>`:''}${s.who?`<span class="fw">For ${esc(s.who)}</span>`:''}</div>
     <div class="acts"><button class="bt b" data-a="buy">${s.b?'Bought ✓':'Mark bought'}</button><button class="ic" data-a="edit" aria-label="Edit">${IED}</button><button class="ic" data-a="del" aria-label="Delete">${IDL}</button></div></div></article>`}).join('')
     :`<div class="card empty">${S.shop.length?'Nothing for this person yet.':'No shopping items yet. Tap “Add shopping item” to snap a photo of something she wants to buy.'}</div>`;
@@ -344,19 +355,21 @@ $('shopL').addEventListener('click',e=>{
   const bt=e.target.closest('[data-a]');if(!bt)return;const id=bt.closest('[data-id]').dataset.id,i=S.shop.findIndex(s=>s.id===id),s=S.shop[i];if(!s)return;
   const a=bt.dataset.a;
   if(a==='buy'){s.b=!s.b;save();shopRender()}
-  else if(a==='view'){if(s.img){imgUrl(s.img).then(u=>{$('vphI').src=u;$('vph').classList.add('on')})}else openSheet(s)}
+  else if(a==='view'){if(s.img){imgUrl(s.img).then(u=>{if(!u){openSheet(s);return}$('vphI').src=u;$('vphI').dataset.n=s.n;$('vph').classList.add('on')})}else openSheet(s)}
   else if(a==='edit')openSheet(s);
   else if(a==='del'){S.shop.splice(i,1);save();shopRender();toast(`Deleted “${s.n}”`,()=>{S.shop.splice(i,0,s);save();shopRender()})}
 });
-$('vph').addEventListener('click',()=>$('vph').classList.remove('on'));
+$('vph').addEventListener('click',e=>{if(e.target.id!=='vphSave')$('vph').classList.remove('on')});
+$('vphSave').addEventListener('click',async()=>{try{const b=await (await fetch($('vphI').src)).blob();const f=new File([b],(($('vphI').dataset.n||'photo').replace(/[^\w ]+/g,'').trim()||'photo')+'.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]})}else toast('Press and hold the photo, then tap Save to Photos')}catch(e){if(e&&e.name!=='AbortError')toast('Press and hold the photo, then tap Save to Photos')}});
 function setPh(src){shImg=src||'';$('shPh').innerHTML=src?`<img data-k="${esc(src)}" alt="">`:'No photo';hydrate($('shPh'))}
 function openSheet(s){shEdit=s?s.id:null;$('shTitle').textContent=s?'Edit shopping item':'Add shopping item';
-  $('shName').value=s?.n||'';$('shKrw').value=s?.p?(+s.p).toLocaleString('en-US'):'';$('shQty').value=s?.q||1;$('shShop').value=s?.shop||'';$('shWho').value=s?.who||whoSel||'';setPh(s?.img);$('shFile').value='';conv();$('sheet').classList.add('on')}
+  $('shName').value=s?.n||'';$('shKrw').value=s?.p?(+s.p).toLocaleString('en-US'):'';$('shQty').value=s?.q||1;$('shShop').value=s?.shop||'';$('shWho').value=s?.who||whoSel||'';setPh(s?.img);$('shFile').value='';conv();$('sheet').classList.add('on');document.body.classList.add('lock')}
 function conv(){const p=num($('shKrw').value),q=Math.max(1,Math.round(num($('shQty').value))||1);$('shConv').textContent=p?`= ${rm(p*q/R())}${q>1?` for ${q}`:''}`:''}
-$('shKrw').addEventListener('input',()=>{const raw=$('shKrw').value.replace(/[^0-9]/g,'');$('shKrw').value=raw?(+raw).toLocaleString('en-US'):'';conv()});
+$('shKrw').addEventListener('input',()=>{fmtWon($('shKrw'));conv()});
 $('shQty').addEventListener('input',conv);
 $('shopAdd').addEventListener('click',()=>openSheet(null));
-$('shCancel').addEventListener('click',()=>$('sheet').classList.remove('on'));
+function closeSheet(){$('sheet').classList.remove('on');document.body.classList.remove('lock')}
+$('shCancel').addEventListener('click',closeSheet);
 $('shPh').addEventListener('click',()=>$('shFile').click());
 function shrink(file,max,q){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);c.toBlob(b=>b?res({b,d:c}):rej(),'image/jpeg',q)};im.onerror=()=>{URL.revokeObjectURL(url);rej()};im.src=url})}
 $('shFile').addEventListener('change',async()=>{
@@ -369,7 +382,7 @@ $('shopF').addEventListener('submit',e=>{e.preventDefault();
   const n=$('shName').value.trim();if(!n){$('shName').focus();return}
   const v={n,p:num($('shKrw').value),q:Math.max(1,Math.round(num($('shQty').value))||1),shop:$('shShop').value.trim(),who:$('shWho').value.trim(),img:shImg};
   if(shEdit){Object.assign(S.shop.find(s=>s.id===shEdit)||{},v)}else S.shop.unshift({id:'s'+uid(),b:false,...v});
-  $('sheet').classList.remove('on');save();shopRender();toast(shEdit?'Saved':`Added “${n}”`);
+  closeSheet();save();shopRender();toast(shEdit?'Saved':`Added “${n}”`);
 });
 
 /* ---------- CHECKLIST ---------- */
@@ -431,7 +444,7 @@ $('copy').addEventListener('click',async()=>{
 function cd(){
   const el=$('cd');
   if(!S.flight){el.innerHTML='<button class="setf" id="fdOpen">Set flight date & time</button>';return}
-  const t=new Date(S.flight).getTime()-Date.now();
+  const t=parseLocal(S.flight)-Date.now();
   if(isNaN(t)){S.flight='';return cd()}
   if(t<=0){el.innerHTML='<b>Bon voyage!</b><button class="setf" id="fdOpen" style="margin-left:auto">Edit</button>';return}
   const D=Math.floor(t/864e5),H=Math.floor(t%864e5/36e5),M=Math.floor(t%36e5/6e4);
@@ -449,7 +462,14 @@ $('yayX').addEventListener('click',()=>$('yay').classList.remove('on'));
 function refreshAll(){fxText();lastFx==='krw'?fromKrw():fromMyr();shopRender();conv()}
 refreshAll();render();cd();setInterval(cd,30000);note();
 go('fx');
-if(S.rate.src!=='mine'&&!(S.rate.ts>Date.now()-3*36e5))live(true);
+const stale=()=>S.rate.src!=='mine'&&!(S.rate.ts>Date.now()-3*36e5);
+if(stale())live(true);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){cd();if(stale())live(true)}});
+$('bkCopy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('PIKA-BACKUP '+JSON.stringify(S));toast('Backup copied — paste it in Notes or WhatsApp to keep it safe')}catch(e){toast('Could not copy on this device')}});
+$('bkOpen').addEventListener('click',()=>{$('bkTxt').value='';$('bkSheet').classList.add('on');document.body.classList.add('lock')});
+$('bkCancel').addEventListener('click',()=>{$('bkSheet').classList.remove('on');document.body.classList.remove('lock')});
+$('bkF').addEventListener('submit',e=>{e.preventDefault();try{const t=$('bkTxt').value.trim().replace(/^PIKA-BACKUP\s*/,'');const n=JSON.parse(t);if(!n||!Array.isArray(n.items))throw 0;const prev=JSON.stringify(S);S=Object.assign({items:[],shop:[],rate:{v:320,at:'',src:'set'},flight:''},n);save();refreshAll();render();cd();$('bkSheet').classList.remove('on');document.body.classList.remove('lock');toast('Backup restored',()=>{S=JSON.parse(prev);save();refreshAll();render();cd()})}catch(x){toast('That doesn’t look like a Traveling Pika backup')}});
+if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
