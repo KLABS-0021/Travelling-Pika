@@ -616,7 +616,7 @@ function itinRender(){const T=S.trip;
     </div></section>`}).join('');
   $('itinWrap').innerHTML=`<h3>Day by day</h3>${days}${T.note?`<p class="note">${esc(T.note)}</p>`:''}${(T.rules||[]).length?`<h3>Good to know</h3><ul class="gk">${T.rules.map(r=>`<li><b></b><span>${esc(r)}</span></li>`).join('')}</ul>`:''}`}
 $('itinWrap').addEventListener('click',e=>{const b=e.target.closest('[data-ya]');if(!b)return;const k=b.closest('[data-day]').dataset.day;openDay.has(k)?openDay.delete(k):openDay.add(k);itinRender()});
-function decodeTrip(txt){let t=String(txt||'').trim().replace(/^PIKA-TRIP:?\s*/,'').replace(/\s+/g,'');const bin=atob(t);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(bytes))}
+function decodeTrip(txt){const raw=String(txt||'').replace(/[\u200B-\u200D\uFEFF\u00A0]/g,' ');const m=/PIKA-TRIP\s*:?\s*([A-Za-z0-9+/=_\-\s]+)/i.exec(raw);let t=(m?m[1]:raw).replace(/\s+/g,'').replace(/-/g,'+').replace(/_/g,'/');t=t.replace(/=+$/,'');while(t.length%4)t+='=';const bin=atob(t);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(bytes))}
 function applyTrip(T){
   ['out','ret'].forEach(k=>{const src=(T.fl||{})[k]||{};for(const [kk,v] of Object.entries(src))if(v!==''&&v!=null)S.fl[k][kk]=String(v)});
   if(S.fl.out.dep)S.flight=S.fl.out.dep;
