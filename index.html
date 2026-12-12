@@ -239,12 +239,35 @@ ul{list-style:none;margin:0;padding:0}
 .docl .dc.has{background:var(--blue);color:#fff}
 .docl .ch{flex:none;width:18px;height:18px;color:var(--mut)}
 </style>
+<style>
+.day{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:10px}
+.dyh{width:100%;border:0;background:var(--tint);color:var(--ink);display:flex;align-items:center;gap:12px;padding:10px 14px;text-align:left;min-height:60px}
+.dyh .dn{flex:none;width:46px;height:46px;border-radius:12px;background:#7a1f3d;color:#fff;display:grid;place-items:center;text-align:center;font:400 13px/1.05 Jua,sans-serif}
+.dyh .dn b{display:block;font-size:20px;font-weight:400}
+.dyh .dt{flex:1;min-width:0}.dyh .dt small{display:block;font-size:12px;font-weight:800;color:var(--mut)}.dyh .dt b{display:block;font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.dyh svg{flex:none;width:20px;height:20px;color:var(--mut);transition:transform .2s}.day.open .dyh svg{transform:rotate(90deg)}
+.day.today .dyh{background:#7a1f3d;color:#fff}.day.today .dyh .dt small{color:#fbd3e0}.day.today .dyh .dn{background:#e04a82}.day.today .dyh svg{color:#fff}
+.dyb{display:none;padding:10px 14px 14px}.day.open .dyb{display:block}
+.meals{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.meals span{font-size:12px;font-weight:800;border-radius:8px;padding:2px 8px;background:var(--tint);color:var(--blue)}
+.dyb ul{margin:0 0 10px;padding-left:20px}.dyb li{margin:3px 0;overflow-wrap:anywhere}.dyb li.opt{color:var(--mut);font-size:14px}
+.wx{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:700;font-size:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.pt{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;text-align:center}
+.pt div{background:var(--tint);border-radius:10px;padding:6px 2px}.pt small{display:block;font-size:11px;font-weight:800;color:var(--mut)}.pt b{font-size:14px;white-space:nowrap}
+.pt.now div.nx2{background:#7a1f3d;color:#fff}.pt.now div.nx2 small{color:#fbd3e0}
+.dnote{font-size:13px;color:var(--mut);margin:6px 0 0}
+.gk{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.gk li{display:flex;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:15px;overflow-wrap:anywhere}.gk li:first-child{border-top:0}
+.gk li b{flex:none;width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:8px}
+.imp{display:block;width:100%;margin:14px 0 4px}
+</style>
 <section class="view" id="v-tix" aria-label="Tickets and travel documents" hidden>
   <div class="nx" id="nx"></div>
   <div id="flWrap"></div>
+  <div id="itinWrap"></div>
   <h3>All tickets and documents</h3>
   <ul class="docl" id="docL"></ul>
   <p class="note">Tap one to add screenshots. Everything here also works without internet.</p>
+  <button class="btn ghost imp" id="impOpen" type="button">Import trip info</button>
 </section>
 
 <section class="view" id="v-list" aria-label="Packing checklist" hidden>
@@ -330,6 +353,7 @@ ul{list-style:none;margin:0;padding:0}
 <div class="view-ph" id="vph"><div><img id="vphI" alt=""><button class="btn" id="vphSave" type="button">Save to Photos / Share</button><p>Tap anywhere else to close</p></div></div>
 <div class="sheet" id="bkSheet"><form id="bkF"><h3>Restore backup</h3><p class="note">Paste the backup text you copied earlier. This replaces the list on this phone.</p><textarea id="bkTxt" aria-label="Backup text"></textarea><div class="sbtns"><button type="button" class="btn ghost" id="bkCancel">Cancel</button><button class="btn red">Restore</button></div></form></div>
 <div class="sheet fsh" id="fSheet"><form id="fForm"><h3 id="fTitle">Flight details</h3><div id="fFields"></div><div class="sbtns"><button type="button" class="btn ghost" id="fCancel">Cancel</button><button class="btn red">Save</button></div></form></div>
+<div class="sheet" id="impSheet"><form id="impF"><h3>Import trip info</h3><p class="note">Paste the trip code that was sent to you (it starts with PIKA-TRIP). It fills in the flights, hotel, day-by-day plan and extra packing items. Your ticks, shopping and photos stay as they are.</p><textarea id="impTxt" class="fld" style="min-height:140px" aria-label="Trip code"></textarea><div class="sbtns"><button type="button" class="btn ghost" id="impCancel">Cancel</button><button class="btn red">Import</button></div></form></div>
 <div class="dv" id="dv" role="dialog" aria-label="Documents"><div class="dvh"><h3 id="dvT">Boarding pass</h3><button class="btn" id="dvX" type="button">Close</button></div><div class="dvb" id="dvB"></div><input type="file" id="dvFile" accept="image/*" multiple hidden></div>
 <div class="toast" id="toast" role="status"><span id="toastT"></span><button id="undo">Undo</button></div>
 <div class="yay" id="yay" role="dialog" aria-label="All packed"><div><h2>All packed!</h2><p>Everything is in the bag. Have a wonderful trip to Korea, sayang.</p><button class="btn" id="yayX">Thank you</button></div></div>
@@ -512,7 +536,7 @@ $('copy').addEventListener('click',async()=>{
 function cd(){
   const el=$('cd');
   if(!S.flight){el.innerHTML='<button class="setf" id="fdOpen">Set flight date & time</button>';return}
-  const t=parseLocal(S.flight)-Date.now();
+  const t=parseAt(S.flight,(S.fl&&S.fl.out&&S.fl.out.from)||'KUL')-Date.now();
   if(isNaN(t)){S.flight='';return cd()}
   if(t<=0){el.innerHTML='<b>Bon voyage!</b><button class="setf" id="fdOpen" style="margin-left:auto">Edit</button>';return}
   const D=Math.floor(t/864e5),H=Math.floor(t%864e5/36e5),M=Math.floor(t%36e5/6e4);
@@ -533,6 +557,7 @@ if(S.flight&&!S.fl.out.dep)S.fl.out.dep=S.flight;
 S.docs=Object.assign({bpo:[],bpr:[],et:[],keta:[],hb:[]},S.docs||{});S.hotel=S.hotel||{};
 const openFl=new Set(['out']);
 const TZ={KUL:8,PEN:8,BKI:8,KCH:8,JHB:8,SIN:8,ICN:9,GMP:9,PUS:9,CJU:9,TAE:9};
+const parseAt=(v,code)=>{const m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(v||'');return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])-((TZ[String(code||'KUL').toUpperCase()]??8)*36e5):NaN};
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const tm=t=>{const d=new Date(t);let h=d.getHours(),m=d.getMinutes();const ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
 const dt=t=>{const d=new Date(t);return `${d.getDate()} ${MON[d.getMonth()]}, ${tm(t)}`};
@@ -571,12 +596,46 @@ function hotelCard(){
   <div class="flb"><div class="ht">${h.ko?`<p class="ko">${esc(h.ko)}</p>`:''}${h.en?`<p>${esc(h.en)}</p>`:''}${h.ph?`<p>Phone: ${esc(h.ph)}</p>`:''}${h.ci||h.co?`<p>Stay: ${dash(h.ci)} → ${dash(h.co)}</p>`:''}${!h.ko&&!h.en?'<p style="color:var(--mut)">Add the hotel address, in Korean too, so she can show it to taxi drivers.</p>':''}</div>
   <div class="db">${h.ko||h.en?'<button class="pri" data-fa="taxi">Show to taxi driver</button>':''}<button data-fa="hedit">Edit hotel</button></div></div></section>`;
 }
-function flRender(){$('flWrap').innerHTML=legCard('out')+legCard('ret')+hotelCard();docsRender();nxRender()}
-function nxRender(){const now=Date.now(),o=parseLocal(S.fl.out.dep),r=parseLocal(S.fl.ret.dep);let k=null,t=NaN;
+function flRender(){$('flWrap').innerHTML=legCard('out')+legCard('ret')+hotelCard();docsRender();nxRender();itinRender()}
+const openDay=new Set();let dayAuto=false;
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function seoulNow(){const n=new Date();return new Date(n.getTime()+(n.getTimezoneOffset()+540)*6e4)}
+function itinRender(){const T=S.trip;
+  if(!T||!Array.isArray(T.days)){$('itinWrap').innerHTML=`<h3>Day by day</h3><div class="card empty">No trip plan yet. Tap “Import trip info” at the bottom of this page and paste the trip code.</div>`;return}
+  const sn=seoulNow(),today=ymd(sn),hm=sn.getHours()*60+sn.getMinutes();
+  if(!dayAuto){dayAuto=true;const t=T.days.find(d=>d.date===today);openDay.add(t?t.date:T.days[0].date)}
+  const P=[['Subuh','s'],['Zohor','z'],['Asar','a'],['Maghrib','m'],['Isyak','i']];
+  const days=T.days.map((d,i)=>{const isT=d.date===today,op=openDay.has(d.date);
+    let nxt=-1;if(isT&&d.pr){nxt=P.findIndex(([,k])=>{const [h,m]=(d.pr[k]||'').split(':').map(Number);return h*60+m>=hm})}
+    const p12=v=>{if(!v)return'—';let [h,m]=v.split(':').map(Number);const ap=h<12?'am':'pm';h=h%12||12;return `${h}:${String(m).padStart(2,'0')}<small style="display:inline;font-size:10px">${ap}</small>`};
+    return `<section class="day${op?' open':''}${isT?' today':''}" data-day="${esc(d.date)}"><button class="dyh" data-ya="tog" aria-expanded="${op}"><span class="dn">Day<b>${i+1}</b></span><span class="dt"><small>${isT?'TODAY · ':''}${esc(d.label)}</small><b>${esc(d.title)}</b></span>${ICH}</button>
+    <div class="dyb">${(d.meals||[]).length?`<div class="meals">${d.meals.map(m=>`<span>${esc(m)}</span>`).join('')}</div>`:''}
+    <ul>${(d.items||[]).map(x=>`<li${/^Optional|^Note/.test(x)?' class="opt"':''}>${esc(x)}</li>`).join('')}</ul>
+    ${d.wx?`<div class="wx"><span>${esc(d.wx.sky||'')}</span><span>${esc(d.wx.lo)}°C to ${esc(d.wx.hi)}°C</span></div>`:''}
+    ${d.pr?`<div class="pt${isT?' now':''}">${P.map(([n,k],j)=>`<div${j===nxt?' class="nx2"':''}><small>${n}</small><b>${p12(d.pr[k])}</b></div>`).join('')}</div><p class="dnote">Prayer times are for Seoul${d.pr.sr?` · sunrise ${p12(d.pr.sr).replace(/<[^>]+>/g,'')}`:''}.</p>`:''}
+    </div></section>`}).join('');
+  $('itinWrap').innerHTML=`<h3>Day by day</h3>${days}${T.note?`<p class="note">${esc(T.note)}</p>`:''}${(T.rules||[]).length?`<h3>Good to know</h3><ul class="gk">${T.rules.map(r=>`<li><b></b><span>${esc(r)}</span></li>`).join('')}</ul>`:''}`}
+$('itinWrap').addEventListener('click',e=>{const b=e.target.closest('[data-ya]');if(!b)return;const k=b.closest('[data-day]').dataset.day;openDay.has(k)?openDay.delete(k):openDay.add(k);itinRender()});
+function decodeTrip(txt){let t=String(txt||'').trim().replace(/^PIKA-TRIP:?\s*/,'').replace(/\s+/g,'');const bin=atob(t);const bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(bytes))}
+function applyTrip(T){
+  ['out','ret'].forEach(k=>{const src=(T.fl||{})[k]||{};for(const [kk,v] of Object.entries(src))if(v!==''&&v!=null)S.fl[k][kk]=String(v)});
+  if(S.fl.out.dep)S.flight=S.fl.out.dep;
+  for(const [kk,v] of Object.entries(T.hotel||{}))if(v)S.hotel[kk]=String(v);
+  if(T.trip)S.trip=T.trip;
+  const add=(T.add||[]).filter(a=>a&&a.id&&a.t&&!S.items.some(i=>i.id===a.id)).map(a=>({id:a.id,t:a.t,d:!!a.d}));S.items.unshift(...add);
+  (T.tick||[]).forEach(id=>{const it=S.items.find(i=>i.id===id);if(it&&!(it.s&&it.s.length))it.d=true});
+  S.tripV=T.v||1;return add.length}
+$('impOpen').addEventListener('click',()=>{$('impTxt').value='';$('impSheet').classList.add('on');document.body.classList.add('lock')});
+$('impCancel').addEventListener('click',()=>{$('impSheet').classList.remove('on');document.body.classList.remove('lock')});
+$('impF').addEventListener('submit',e=>{e.preventDefault();let T;try{T=decodeTrip($('impTxt').value);if(!T||T.kind!=='pika-trip')throw 0}catch(x){toast('That code didn’t work — copy the whole PIKA-TRIP code and try again');return}
+  const prev=JSON.stringify(S);const n=applyTrip(T);save();refreshAll();render();cd();dayAuto=false;itinRender();
+  $('impSheet').classList.remove('on');document.body.classList.remove('lock');
+  toast(`Trip info added${n?` · ${n} new packing items`:''}`,()=>{S=JSON.parse(prev);save();refreshAll();render();cd()})});
+function nxRender(){const now=Date.now(),o=parseAt(S.fl.out.dep,S.fl.out.from),r=parseAt(S.fl.ret.dep,S.fl.ret.from);let k=null,t=NaN;
   if(!isNaN(o)&&o>now){k='out';t=o}else if(!isNaN(r)&&r>now){k='ret';t=r}
   if(!k){$('nx').innerHTML=`<small>Flights</small><b>${isNaN(o)?'Add her flight details below':'Have a lovely trip!'}</b>`;return}
   const f=S.fl[k],ms=t-now,D=Math.floor(ms/864e5),H=Math.floor(ms%864e5/36e5),M=Math.floor(ms%36e5/6e4);
-  $('nx').innerHTML=`<small>${k==='out'?'Next: flight to Seoul':'Next: flight home'}${f.no?' · '+esc(f.no):''}</small><b>${D?D+' days ':''}${H} hrs ${M} min to go · ${dt(t)}</b>`}
+  $('nx').innerHTML=`<small>${k==='out'?'Next: flight to Seoul':'Next: flight home'}${f.no?' · '+esc(f.no):''}</small><b>${D?D+' days ':''}${H} hrs ${M} min to go · ${dt(parseLocal(f.dep))}${k==='ret'?' (Korea time)':''}</b>`}
 const DOCS=[['bpo','Boarding pass','Flight to Seoul','M4 7h16v10H4z M8 7v10'],['bpr','Boarding pass','Flight home','M4 7h16v10H4z M8 7v10'],['et','E-ticket / booking','Both flights','M6 3h9l4 4v14H6z M14 3v5h5'],['keta','K-ETA approval','Needed before boarding','M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z'],['hb','Hotel booking','Where she’s staying','M3 20V9l9-5 9 5v11z M9 20v-6h6v6']];
 function docsRender(){$('docL').innerHTML=DOCS.map(([k,t,sub,d])=>{const c=S.docs[k].length;return `<li><button data-doc="${k}"><span class="di"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${d}"/></svg></span><span class="dn"><b>${t}</b><small>${sub}</small></span><span class="dc${c?' has':''}">${c?c+' saved':'Add'}</span><svg class="ch" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5l5 5-5 5"/></svg></button></li>`}).join('')}
 $('docL').addEventListener('click',e=>{const b=e.target.closest('[data-doc]');if(b)openDocs(b.dataset.doc)});
